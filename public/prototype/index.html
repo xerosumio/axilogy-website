@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Axilogy builds custom software, applies AI to business workflows, and helps teams plan technology investments.">
+  <title>Axilogy | Custom software and applied AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <!-- Cool paper and deep indigo set the base. Berry carries over from Axilogy's existing site.
+       Bricolage sets the headlines, Instrument Sans the reading text. Space and rules set rhythm.
+       Depth belongs to the invoice illustration. Services read as an open index, not a card grid. -->
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f7f5;
+      --white: #fff;
+      --ink: #171a2c;
+      --muted: #515565;
+      --rule: #d9dbe0;
+      --berry: #a82560;
+      --berry-light: #f5a4c7;
+      --lavender: #e9e8f3;
+      --display: 'Bricolage Grotesque', 'Avenir Next', sans-serif;
+      --body: 'Instrument Sans', 'Avenir Next', sans-serif;
+      --mono: ui-monospace, 'SF Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 400 1rem/1.55 var(--body); }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 650; }
+    a { color: inherit; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--berry); outline-offset: 5px; }
+    [id] { scroll-margin-top: 1.5rem; }
+    .wrap { width: min(100% - 6rem, 79rem); margin-inline: auto; }
+    .skip { position: fixed; z-index: 3; top: 1rem; left: 1rem; padding: .75rem; background: var(--white); transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+
+    .site-header { border-bottom: 1px solid var(--rule); }
+    .header-inner { min-height: 5rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.75rem; }
+    .brand { display: inline-flex; justify-self: start; align-items: center; min-height: 44px; }
+    .brand img { display: block; width: 9rem; height: auto; filter: brightness(0) saturate(100%) opacity(.92); }
+    .site-nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.6rem); }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+    .site-nav a:hover, .text-link:hover { color: var(--berry); }
+    .header-contact { justify-self: end; }
+
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .65rem 1.1rem; border: 1px solid transparent; border-radius: 5px; font-weight: 650; text-decoration: none; text-align: center; transition: background-color .18s, border-color .18s; }
+    .button-primary { background: var(--berry); color: var(--white); }
+    .button-primary:hover { background: #851d4a; }
+    .button-outline { border-color: #a6a9b4; }
+    .button-outline:hover { background: var(--white); border-color: var(--ink); }
+
+    .hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(2rem, 4.4vw, 4.6rem); padding-block: clamp(3.5rem, 7vw, 7rem) clamp(3.5rem, 6.5vw, 6.5rem); }
+    .hero h1 { max-width: 13ch; font-size: clamp(2.9rem, 5.45vw, 5.3rem); line-height: .98; letter-spacing: -.056em; text-wrap: balance; }
+    .hero-copy > p { max-width: 31rem; margin-top: 1.6rem; color: var(--muted); font-size: clamp(1.05rem, 1.45vw, 1.23rem); text-wrap: pretty; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.75rem; }
+
+    .workflow { --plane: 28%; --spread: 29%; position: relative; isolation: isolate; min-width: 0; overflow: hidden; border: 1px solid #353955; border-radius: 11px; background: #181c32; color: #fff; }
+    .workflow-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: 1.2rem 1.4rem 0; }
+    .workflow-header h2 { font-size: 1.18rem; letter-spacing: -.015em; }
+    .workflow-header p { color: #b5bbd0; font-size: .84rem; }
+    .replay { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; flex: none; padding: .3rem .65rem; border: 1px solid #626985; border-radius: 5px; background: transparent; color: #f1eff9; font-size: .84rem; font-weight: 600; }
+    .replay::before { content: '⟳'; font-size: 1.15rem; line-height: 1; }
+    .replay:hover { background: #2c3150; }
+    .replay[hidden] { display: none; }
+    .workflow :focus-visible { outline-color: var(--berry-light); }
+    .stage { position: relative; isolation: isolate; height: clamp(15rem, 27vw, 23rem); overflow: hidden; perspective: 900px; }
+    .stage::before { position: absolute; z-index: -1; inset: 12% 4% 5%; content: ''; background-image: linear-gradient(#3c425e66 1px, transparent 1px), linear-gradient(90deg, #3c425e66 1px, transparent 1px); background-size: 26px 26px; mask-image: radial-gradient(ellipse at 51% 55%, #000 20%, transparent 74%); }
+    .stage::after { position: absolute; z-index: -1; left: 9%; right: 9%; top: 50%; height: 1px; content: ''; background: repeating-linear-gradient(90deg, #697093 0 4px, transparent 4px 9px); transform: rotate(10deg); }
+    .scene { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .22s ease-out; }
+    .plane { --x: 0%; --y: 0%; --depth: 0px; position: absolute; top: calc(50% + var(--y)); left: calc(50% + var(--x)); width: var(--plane); height: 57%; max-height: 13rem; min-height: 8.4rem; padding: clamp(.5rem, 1.1vw, .85rem); overflow: hidden; border: 1px solid #c7c8d6; border-radius: 7px; background: #f6f4f7; color: #252942; opacity: .83; transform: translate3d(-50%, -50%, var(--depth)) rotateY(-16deg) rotateX(13deg) rotateZ(-7deg); transition: left .86s cubic-bezier(.22,.74,.18,1), top .86s cubic-bezier(.22,.74,.18,1), transform .86s cubic-bezier(.22,.74,.18,1), box-shadow .3s, opacity .3s, border-color .3s; }
+    .plane-input { --x: calc(-1 * var(--spread)); --y: -12%; --depth: -12px; z-index: 1; }
+    .plane-scan { --y: 0%; --depth: 16px; z-index: 2; border-color: #efb6da; background: #f4dcec; }
+    .plane-output { --x: var(--spread); --y: 12%; --depth: 44px; z-index: 3; border-color: #b9bfd9; background: #dfe4f4; }
+    .workflow.is-stacked .plane-input { --x: -4%; --y: -4%; --depth: -30px; }
+    .workflow.is-stacked .plane-scan { --x: 0%; --y: 0%; --depth: -8px; }
+    .workflow.is-stacked .plane-output { --x: 4%; --y: 4%; --depth: 14px; }
+    .workflow[data-step="0"] .plane-input, .workflow[data-step="1"] .plane-scan, .workflow[data-step="2"] .plane-output { opacity: 1; border-color: #fdc2e3; box-shadow: 0 0 0 1px #fbb1d96e, 0 20px 38px #0c0e20a6; }
+    .plane-label { display: flex; justify-content: space-between; align-items: center; gap: .2rem; padding-bottom: .55rem; border-bottom: 1px solid #2e344b3a; font: 650 clamp(.44rem, 1vw, .73rem)/1.25 var(--mono); }
+    .plane-label span:last-child { font-size: .86em; color: #584c66; }
+    .invoice-title { margin: .55rem 0 .4rem; font: 700 clamp(.8rem, 1.55vw, 1.32rem)/1 var(--display); }
+    .invoice-field, .scan-field, .record { display: flex; align-items: center; justify-content: space-between; gap: .25rem; font: 500 clamp(.44rem, .83vw, .65rem)/1.3 var(--mono); }
+    .invoice-field { margin-top: .4rem; }
+    .invoice-field:nth-last-child(2) { padding-bottom: .35rem; border-bottom: 1px solid #2e344b33; }
+    .scan-field, .record { margin-top: .45rem; padding: .3rem .24rem; }
+    .scan-field { border: 1px dashed #a52460; border-radius: 2px; background: #fff6; }
+    .record { background: #fbfcff; border-radius: 2px; }
+    .stage-point { position: absolute; z-index: -1; width: 5px; height: 5px; border-radius: 50%; background: #ad9cc7; opacity: .75; }
+    .stage-point:nth-of-type(1) { top: 27%; left: 9%; }
+    .stage-point:nth-of-type(2) { top: 18%; left: 73%; background: #eca7c9; }
+    .stage-point:nth-of-type(3) { top: 79%; left: 25%; }
+    .stage-point:nth-of-type(4) { top: 73%; left: 92%; background: #eca7c9; }
+    .workflow-controls { position: relative; padding: 0 1.4rem 1.25rem; }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .42rem; }
+    .step { display: flex; align-items: center; justify-content: center; gap: .42rem; min-height: 44px; padding: .35rem .15rem; border: 1px solid #5e6482; border-radius: 4px; background: #20253e; color: #ececf4; font-size: .83rem; font-weight: 650; line-height: 1.15; }
+    .step span { color: var(--berry-light); font: 550 .71rem/1 var(--mono); }
+    .step:hover { background: #343955; }
+    .step[aria-pressed="true"] { border-color: #f0aad2; background: #f2deee; color: #272437; }
+    .step[aria-pressed="true"] span { color: #93224f; }
+    .workflow-caption { min-height: 2.5em; margin-top: .65rem; color: #d6d8eb; font-size: .88rem; line-height: 1.4; text-wrap: pretty; }
+
+    .services { border-top: 1px solid var(--rule); padding-block: 3.7rem 4.8rem; }
+    .section-title { font-size: clamp(2.25rem, 4.3vw, 4rem); line-height: 1.03; letter-spacing: -.06em; text-wrap: balance; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; margin-top: 2.5rem; }
+    .service { padding-top: 1.25rem; border-top: 2px solid #8f8aa0; }
+    .service:nth-child(2) { border-color: var(--berry); }
+    .service h3, .project h3 { font-size: clamp(1.36rem, 2.25vw, 1.85rem); line-height: 1.12; letter-spacing: -.035em; }
+    .service p, .project p { margin-top: .7rem; color: var(--muted); text-wrap: pretty; }
+
+    .work { padding-block: clamp(3.6rem, 6.5vw, 6rem); background: var(--lavender); }
+    .work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 2rem; }
+    .project { overflow: hidden; background: var(--paper); border: 1px solid #d1cfe0; border-radius: 8px; }
+    .project-featured { display: grid; grid-template-columns: 1fr 1fr; grid-column: 1 / -1; }
+    .project-copy { padding: clamp(1.25rem, 3vw, 2.65rem); }
+    .project-featured .project-copy { align-self: center; }
+    .project-featured h3 { font-size: clamp(1.8rem, 3.8vw, 3.2rem); }
+    .project-featured p { max-width: 33rem; }
+    .case-type { display: block; margin-bottom: .7rem; color: #78244d; font-weight: 650; font-size: .85rem; }
+    .case-art { position: relative; min-height: 11.5rem; overflow: hidden; }
+    .case-art-invoice { display: grid; place-items: center; min-height: 16rem; background: #242a45; }
+    .sample-record { position: relative; width: min(75%, 19rem); padding: .85rem 1rem; border: 1px solid #8c91b1; border-radius: 6px; background: #e3e6f3; color: #262943; transform: rotate(-5deg); box-shadow: 12px 12px #111527; }
+    .sample-record strong { display: block; padding-bottom: .5rem; border-bottom: 1px solid #a2a8c1; font-family: var(--display); }
+    .sample-record div { display: flex; justify-content: space-between; gap: .5rem; margin-top: .55rem; font: .76rem/1.3 var(--mono); }
+    .case-art-stock { display: flex; align-items: end; justify-content: center; gap: 4%; height: 11.5rem; padding: 2.2rem 12% 1.6rem; background: #d9e5e7; }
+    .case-art-stock i { display: block; width: 12%; height: var(--h); min-height: .8rem; border-radius: 3px 3px 0 0; background: #4f747c; }
+    .case-art-stock i:nth-child(4) { background: #2b4e59; }
+    .case-art-sign { display: grid; place-items: center; background: #e7d5e2; }
+    .floor-plan { position: relative; width: min(65%, 15rem); height: 7.4rem; border: 2px solid #62576f; background: #f3e7ee; transform: rotate(-9deg); }
+    .floor-plan::before, .floor-plan::after { position: absolute; top: 0; bottom: 0; width: 31%; content: ''; border-right: 2px solid #928097; border-bottom: 2px solid #928097; }
+    .floor-plan::after { left: 58%; width: 42%; bottom: 36%; border-right: 0; border-left: 2px solid #928097; }
+    .floor-plan b { position: absolute; z-index: 1; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 1px solid #a82560; border-radius: 50%; background: #fcf3f8; color: #81234b; font: 600 .66rem/1 var(--mono); }
+    .floor-plan b:nth-child(1) { left: 12%; top: 20%; }
+    .floor-plan b:nth-child(2) { left: 44%; top: 57%; }
+    .floor-plan b:nth-child(3) { left: 75%; top: 32%; }
+    .art-note { margin-top: .8rem; color: #555369; font-size: .83rem; }
+
+    .about { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2.4rem; padding-block: clamp(3rem, 6vw, 5.6rem); }
+    .about p { max-width: 36rem; align-self: center; color: var(--muted); font-size: 1.14rem; text-wrap: pretty; }
+    .contact { background: #1c2035; color: var(--white); }
+    .contact-inner { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding-block: clamp(3.4rem, 6.8vw, 6rem); }
+    .contact-inner p { max-width: 35rem; margin-top: 1rem; color: #e0dfed; text-wrap: pretty; }
+    .contact-actions { display: grid; justify-items: start; gap: .75rem; flex: none; }
+    .contact .button { background: #f4dfec; color: #501b38; }
+    .contact .button:hover { background: #fff5fb; }
+    .contact a:focus-visible { outline-color: var(--berry-light); }
+    .text-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration-thickness: 1px; text-underline-offset: .24em; }
+    .contact .text-link:hover { color: var(--berry-light); }
+    .site-footer { border-top: 1px solid var(--rule); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; min-height: 4.75rem; gap: 1rem; color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 70rem) {
+      .wrap { width: calc(100% - 4rem); }
+      .hero { gap: 2rem; }
+    }
+
+    @media (max-width: 52rem) {
+      .wrap { width: min(100% - 2.5rem, 39rem); }
+      .site-nav { display: none; }
+      .header-inner { grid-template-columns: 1fr 1fr; min-height: 4.15rem; }
+      .brand img { width: 8rem; }
+      .header-contact .button { min-height: 44px; }
+      .hero { grid-template-columns: 1fr; gap: 1.8rem; padding-top: 2.55rem; padding-bottom: 2.8rem; }
+      .hero h1 { max-width: 17ch; font-size: clamp(2.65rem, 7.15vw, 4.35rem); text-wrap: initial; }
+      .hero-copy > p { margin-top: 1.12rem; }
+      .hero-actions { margin-top: 1.2rem; }
+      .stage { height: clamp(14.2rem, 53vw, 20rem); }
+      .plane-label { font-size: clamp(.49rem, 1.55vw, .72rem); }
+      .invoice-title { font-size: clamp(.82rem, 2.8vw, 1.3rem); }
+      .invoice-field, .scan-field, .record { font-size: clamp(.44rem, 1.47vw, .65rem); }
+      .service-grid { gap: 1.25rem; }
+      .work-grid { gap: .9rem; }
+      .case-art-invoice { min-height: 13rem; }
+    }
+
+    @media (max-width: 35rem) {
+      .hero h1 { max-width: 14ch; }
+      .hero-actions { gap: .5rem; }
+      .hero-actions .button { padding-inline: .6rem; font-size: .9rem; }
+      .workflow-header { padding: .9rem .8rem 0; }
+      .workflow-header h2 { font-size: 1.04rem; }
+      .workflow-controls { padding: 0 .8rem .9rem; }
+      .replay { padding-inline: .42rem; }
+      .step { gap: .25rem; font-size: .78rem; }
+      .workflow-caption { font-size: .83rem; }
+      .plane { padding: .34rem; min-height: 8rem; }
+      .scan-field, .record { padding-inline: .12rem; }
+      .service-grid, .work-grid, .project-featured, .about { grid-template-columns: 1fr; }
+      .service-grid { margin-top: 1.5rem; }
+      .project-featured .case-art { grid-row: 1; }
+      .about { gap: 1rem; }
+      .contact-inner { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (max-width: 23rem) {
+      .hero h1 { max-width: none; font-size: clamp(2rem, 11.15vw, 2.5rem); }
+      .hero-actions .button { font-size: .81rem; padding-inline: .5rem; }
+      .workflow-header h2 { font-size: .95rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Axilogy home">
+        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-removebg-preview%20(58)-mZibRQ3DsnjQ6LFSiFsepd2zzJs8jI.png" alt="Axilogy" width="200" height="70">
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#services">Services</a>
+        <a href="#work">Case Studies</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="header-contact"><a class="button button-outline" href="#contact">Contact</a></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">We build software around how your business works.</h1>
+        <p>Axilogy builds custom software, applies AI to tasks such as document processing, and helps teams plan their next technology investment.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#contact">Discuss your project</a>
+          <a class="button button-outline" href="#work">Explore case studies</a>
+        </div>
+      </div>
+
+      <figure class="workflow" data-step="0" aria-labelledby="workflow-title">
+        <div class="workflow-header">
+          <div>
+            <h2 id="workflow-title">Invoice data extraction</h2>
+            <p>Illustrative workflow</p>
+          </div>
+          <button type="button" class="replay" aria-label="Replay invoice layer animation">Replay</button>
+        </div>
+
+        <div class="stage" aria-hidden="true">
+          <div class="scene">
+            <i class="stage-point"></i><i class="stage-point"></i><i class="stage-point"></i><i class="stage-point"></i>
+            <div class="plane plane-input">
+              <div class="plane-label"><span>Source</span><span>PDF</span></div>
+              <div class="invoice-title">Invoice</div>
+              <div class="invoice-field"><span>No.</span><span>1042</span></div>
+              <div class="invoice-field"><span>Date</span><span>Nov 12</span></div>
+              <div class="invoice-field"><span>Total</span><span>$1,280</span></div>
+            </div>
+            <div class="plane plane-scan">
+              <div class="plane-label"><span>Field detection</span><span>OCR</span></div>
+              <div class="scan-field"><span>Number</span><span>1042</span></div>
+              <div class="scan-field"><span>Date</span><span>Nov 12</span></div>
+              <div class="scan-field"><span>Total</span><span>$1,280</span></div>
+            </div>
+            <div class="plane plane-output">
+              <div class="plane-label"><span>Extracted data</span><span>CSV</span></div>
+              <div class="record"><span>invoice_no</span><span>1042</span></div>
+              <div class="record"><span>date</span><span>11-12</span></div>
+              <div class="record"><span>amount</span><span>1280</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow-controls">
+          <div class="steps" role="group" aria-label="Invoice extraction steps">
+            <button type="button" class="step" aria-pressed="true"><span aria-hidden="true">01</span> Document</button>
+            <button type="button" class="step" aria-pressed="false"><span aria-hidden="true">02</span> Detection</button>
+            <button type="button" class="step" aria-pressed="false"><span aria-hidden="true">03</span> Structured data</button>
+          </div>
+          <figcaption class="workflow-caption" aria-live="polite">Start with an invoice from a PDF or image.</figcaption>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap services" id="services" aria-labelledby="services-title">
+      <h2 class="section-title" id="services-title">What we do</h2>
+      <div class="service-grid">
+        <article class="service">
+          <h3>Custom software development</h3>
+          <p>We design and build web and mobile applications and connect them to the systems your team already uses.</p>
+        </article>
+        <article class="service">
+          <h3>Applied AI</h3>
+          <p>We use technologies such as optical character recognition and computer vision to extract information from documents and check it against reference data.</p>
+        </article>
+        <article class="service">
+          <h3>IT consulting</h3>
+          <p>We assess your current systems, help you decide what to improve first, and turn those priorities into a technology roadmap.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <h2 class="section-title" id="work-title">Selected work</h2>
+        <div class="work-grid">
+          <article class="project project-featured">
+            <div class="project-copy">
+              <span class="case-type">Document processing</span>
+              <h3>Invoice data extraction</h3>
+              <p>We built a web application that reads invoices from PDFs and images and extracts fields such as invoice numbers, dates, and amounts.</p>
+            </div>
+            <div class="case-art case-art-invoice" aria-hidden="true">
+              <div class="sample-record">
+                <strong>Invoice record</strong>
+                <div><span>Invoice no.</span><span>1042</span></div>
+                <div><span>Invoice date</span><span>Nov 12</span></div>
+                <div><span>Amount</span><span>$1,280.00</span></div>
+              </div>
+            </div>
+          </article>
+          <article class="project">
+            <div class="case-art case-art-stock" aria-hidden="true">
+              <i style="--h: 28%"></i><i style="--h: 48%"></i><i style="--h: 41%"></i><i style="--h: 73%"></i><i style="--h: 61%"></i><i style="--h: 87%"></i>
+            </div>
+            <div class="project-copy">
+              <span class="case-type">Manufacturing</span>
+              <h3>Inventory management</h3>
+              <p>We built a mobile web application that gives a manufacturer real-time visibility into stock levels and automates parts of order fulfillment.</p>
+            </div>
+          </article>
+          <article class="project">
+            <div class="case-art case-art-sign" aria-hidden="true">
+              <div class="floor-plan"><b>A1</b><b>B2</b><b>C3</b></div>
+            </div>
+            <div class="project-copy">
+              <span class="case-type">Computer vision</span>
+              <h3>Signage verification on floor plans</h3>
+              <p>We built an application that detects sign markers on floor plans, reads their labels, and checks them against a reference list.</p>
+            </div>
+          </article>
+        </div>
+        <p class="art-note">Case illustrations use sample data.</p>
+      </div>
+    </section>
+
+    <section class="wrap about" id="about" aria-labelledby="about-title">
+      <h2 class="section-title" id="about-title">About Axilogy</h2>
+      <p>We help businesses modernize the way they work through software development, applied AI, and IT consulting.</p>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div>
+          <h2 class="section-title" id="contact-title">What would you like to improve?</h2>
+          <p>Tell us about the process you want to simplify, the software you need to build, or the technology decision you’re working through.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="button" href="mailto:info@axilogy.io?subject=Project%20inquiry">Discuss your project</a>
+          <a class="text-link" href="mailto:info@axilogy.io">info@axilogy.io</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Axilogy Limited</span>
+      <a class="text-link" href="#top">Back to top</a>
+    </div>
+  </footer>
+
+  <script>
+    const workflow = document.querySelector('.workflow');
+    const stage = workflow.querySelector('.stage');
+    const replay = workflow.querySelector('.replay');
+    const steps = [...workflow.querySelectorAll('.step')];
+    const caption = workflow.querySelector('.workflow-caption');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+    const descriptions = [
+      'Start with an invoice from a PDF or image.',
+      'Optical character recognition reads the invoice number, date, and total.',
+      'The extracted values become fields a business system can use.'
+    ];
+    let expansion;
+
+    function expand() {
+      workflow.classList.remove('is-stacked');
+      replay.disabled = false;
+    }
+
+    function replayExpansion(delay) {
+      clearTimeout(expansion);
+      if (reducedMotion.matches) {
+        expand();
+        return;
+      }
+      workflow.classList.add('is-stacked');
+      replay.disabled = true;
+      expansion = setTimeout(expand, delay);
+    }
+
+    steps.forEach((step, index) => {
+      step.addEventListener('click', () => {
+        clearTimeout(expansion);
+        expand();
+        workflow.dataset.step = String(index);
+        steps.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+        caption.textContent = descriptions[index];
+      });
+    });
+
+    function clearTilt() {
+      stage.style.removeProperty('--tilt-x');
+      stage.style.removeProperty('--tilt-y');
+    }
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!finePointer.matches || reducedMotion.matches) return;
+      const bounds = stage.getBoundingClientRect();
+      stage.style.setProperty('--tilt-x', `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 10}deg`);
+      stage.style.setProperty('--tilt-y', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 14}deg`);
+    });
+    stage.addEventListener('pointerleave', clearTilt);
+    reducedMotion.addEventListener('change', () => {
+      clearTimeout(expansion);
+      clearTilt();
+      expand();
+      replay.hidden = reducedMotion.matches;
+    });
+    replay.addEventListener('click', () => replayExpansion(800));
+
+    replay.hidden = reducedMotion.matches;
+    replayExpansion(220);
+  </script>
+</body>
+</html>

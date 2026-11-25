@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Axilogy homepage | Mobile preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; height: 100dvh; margin: 0; padding: .75rem 1rem 1rem; background: #e9e8f3; color: #171a2c; font: 500 1rem/1.4 'Avenir Next', sans-serif; }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: .75rem; width: min(100%, 390px); }
+    h1 { margin: 0; font-size: 1rem; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: #8e2352; text-underline-offset: .18em; }
+    a:focus-visible { outline: 2px solid #8e2352; outline-offset: 3px; }
+    iframe { width: min(100%, 390px); height: 100%; border: 0; border-radius: .5rem; background: #f6f7f5; box-shadow: 0 0 0 1px #b9b7ca; }
+    @media (max-width: 420px) { body { padding: 0; } header { padding-inline: .75rem; } iframe { border-radius: 0; box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mobile preview</h1>
+    <a href="index.html">Open full preview</a>
+  </header>
+  <iframe src="index.html" title="Axilogy homepage at mobile width"></iframe>
+</body>
+</html>
