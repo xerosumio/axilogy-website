@@ -1,0 +1,189 @@
+import { useEffect, useRef, type RefObject } from "react";
+
+const starColors = ["#e4f3ff", "#9edaff", "#edc9ff"];
+
+export default function HeroStarfield({
+  surfaceRef,
+}: {
+  surfaceRef: RefObject<HTMLElement>;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const surface = surfaceRef.current;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!surface || !canvas || !context) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+    const stars = Array.from({ length: 108 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      depth: 0.2 + Math.random() * 0.8,
+      phase: Math.random() * Math.PI * 2,
+      color: starColors[Math.floor(Math.random() * starColors.length)],
+    }));
+
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, strength: 0, inside: false };
+    let width = 0;
+    let height = 0;
+    let count = 0;
+    let onScreen = false;
+    let frame: number | undefined;
+    let lastDraw: number | undefined;
+    let elapsed = 0;
+
+    function draw(ctx: CanvasRenderingContext2D, time: number) {
+      ctx.clearRect(0, 0, width, height);
+      pointer.x += (pointer.targetX - pointer.x) * 0.2;
+      pointer.y += (pointer.targetY - pointer.y) * 0.2;
+      pointer.strength += (Number(pointer.inside) - pointer.strength) * 0.15;
+
+      const active = pointer.strength > 0.01;
+      const radius = 174;
+      if (active) {
+        const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius);
+        glow.addColorStop(0, `rgba(92, 181, 255, ${pointer.strength * 0.2})`);
+        glow.addColorStop(1, "rgba(92, 181, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(pointer.x - radius, pointer.y - radius, radius * 2, radius * 2);
+      }
+
+      for (let index = 0; index < count; index++) {
+        const { x, y, depth, phase, color } = stars[index];
+        const margin = 28;
+        let starX = (x * width + time * depth * 18) % (width + margin * 2) - margin;
+        let starY = (y * height + time * depth * 6) % (height + margin * 2) - margin;
+        let influence = 0;
+
+        if (active) {
+          // Nearer stars move farther, with a local push around the pointer.
+          starX -= (pointer.x / width - 0.5) * 22 * depth * pointer.strength;
+          starY -= (pointer.y / height - 0.5) * 16 * depth * pointer.strength;
+          const dx = starX - pointer.x;
+          const dy = starY - pointer.y;
+          const distance = Math.hypot(dx, dy);
+          influence = Math.max(0, 1 - distance / radius) * pointer.strength;
+          const push = (influence * depth * 45) / Math.max(1, distance);
+          starX += dx * push;
+          starY += dy * push;
+        }
+
+        ctx.globalAlpha = Math.min(0.96, 0.14 + depth * 0.48 + Math.sin(time * 1.7 + phase) * 0.1 + influence * 0.35);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(starX, starY, 0.45 + depth * 1.18 + influence * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      const meteor = (time % 11 - 0.8) / 1.05;
+      if (finePointer.matches && meteor > 0 && meteor < 1) {
+        const x = width * (0.67 + 0.25 * meteor);
+        const y = height * (0.13 + 0.23 * meteor);
+        const length = Math.min(124, width * 0.12) * Math.sin(meteor * Math.PI);
+        const trail = ctx.createLinearGradient(x - length, y - length * 0.42, x, y);
+        trail.addColorStop(0, "rgba(137, 195, 255, 0)");
+        trail.addColorStop(1, "rgba(214, 242, 255, 0.85)");
+        ctx.strokeStyle = trail;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x - length, y - length * 0.42);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+    }
+
+    function tick(now: number) {
+      const interval = 1000 / (finePointer.matches ? 30 : 20);
+      if (lastDraw === undefined || now - lastDraw >= interval - 1) {
+        if (lastDraw !== undefined) elapsed += Math.min(now - lastDraw, 100) / 1000;
+        lastDraw = now;
+        draw(context!, elapsed);
+      }
+      frame = window.requestAnimationFrame(tick);
+    }
+
+    function syncAnimation() {
+      const canDraw = width > 0 && height > 0;
+      const shouldAnimate = canDraw && onScreen && !document.hidden && !reducedMotion.matches;
+      if (shouldAnimate) {
+        if (frame === undefined) frame = window.requestAnimationFrame(tick);
+        return;
+      }
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      frame = undefined;
+      lastDraw = undefined;
+      pointer.inside = false;
+      pointer.strength = 0;
+      if (reducedMotion.matches) context!.clearRect(0, 0, width, height);
+    }
+
+    function resize() {
+      width = canvas!.clientWidth;
+      height = canvas!.clientHeight;
+      const desktop = finePointer.matches;
+      const scale = Math.min(window.devicePixelRatio || 1, desktop ? 1.5 : 1);
+      canvas!.width = Math.round(width * scale);
+      canvas!.height = Math.round(height * scale);
+      context!.setTransform(scale, 0, 0, scale, 0, 0);
+      count = Math.min(desktop ? stars.length : 34, Math.max(18, Math.round((width * height) / 10400)));
+      syncAnimation();
+    }
+
+    function movePointer(event: PointerEvent) {
+      if (!finePointer.matches || reducedMotion.matches || event.pointerType === "touch") return;
+      const bounds = surface!.getBoundingClientRect();
+      pointer.targetX = event.clientX - bounds.left;
+      pointer.targetY = event.clientY - bounds.top;
+      if (!pointer.inside) {
+        pointer.x = pointer.targetX;
+        pointer.y = pointer.targetY;
+      }
+      pointer.inside = true;
+    }
+
+    function leavePointer() {
+      pointer.inside = false;
+    }
+
+    function changePointerMode() {
+      leavePointer();
+      resize();
+    }
+
+    const resizeObserver = new ResizeObserver(resize);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      syncAnimation();
+    });
+    resizeObserver.observe(surface);
+    visibilityObserver.observe(surface);
+    resize();
+    surface.addEventListener("pointermove", movePointer, { passive: true });
+    surface.addEventListener("pointerleave", leavePointer);
+    document.addEventListener("visibilitychange", syncAnimation);
+    reducedMotion.addEventListener("change", syncAnimation);
+    finePointer.addEventListener("change", changePointerMode);
+
+    return () => {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      surface.removeEventListener("pointermove", movePointer);
+      surface.removeEventListener("pointerleave", leavePointer);
+      document.removeEventListener("visibilitychange", syncAnimation);
+      reducedMotion.removeEventListener("change", syncAnimation);
+      finePointer.removeEventListener("change", changePointerMode);
+    };
+  }, [surfaceRef]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+    />
+  );
+}
