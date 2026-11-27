@@ -102,7 +102,7 @@ function keepInvoiceScroll(event: WheelEvent<HTMLDivElement>) {
   if (event.deltaY !== 0 && canScroll) event.stopPropagation()
 }
 
-export default function CaseStudies({ onInteraction }: { onInteraction: () => void }) {
+export default function CaseStudies() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [api, setApi] = useState<CarouselApi>()
   const [invoiceOpen, setInvoiceOpen] = useState(false)
@@ -160,7 +160,6 @@ export default function CaseStudies({ onInteraction }: { onInteraction: () => vo
                             tabIndex={activeIndex === index ? 0 : -1}
                             onClick={(event) => {
                               flashControl(event.currentTarget)
-                              onInteraction()
                               setInvoiceOpen((open) => !open)
                             }}
                           >

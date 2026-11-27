@@ -4,13 +4,15 @@
 }
 
 .marker {
-  --cursor-color: #b8e9ff;
+  --cursor-edge: #e1f4ff;
+  --cursor-facet: #88cfff;
+  --cursor-glow: #6fb8f1ae;
   position: fixed;
   z-index: 60;
   top: 0;
   left: 0;
-  width: 26px;
-  height: 26px;
+  width: 25px;
+  height: 25px;
   pointer-events: none;
   visibility: hidden;
 }
@@ -19,39 +21,43 @@
   visibility: visible;
 }
 
-.marker::before,
-.marker::after {
+.glyph,
+.glyph::before,
+.glyph::after {
   position: absolute;
+  inset: 0;
+}
+
+.glyph {
+  filter: drop-shadow(0 0 3px var(--cursor-glow));
+  transform-origin: 0 0;
+  transition: transform 125ms ease-out;
+}
+
+.glyph::before {
+  background: var(--cursor-edge);
+  clip-path: polygon(0 0, 100% 39%, 74% 65%, 68% 58%, 82% 43%, 15% 15%, 43% 82%, 57% 68%, 64% 74%, 39% 100%);
   content: "";
 }
 
-.marker::before {
-  inset: 1px;
-  border: 1px solid var(--cursor-color);
-  border-radius: 50%;
-  box-shadow: 0 0 9px #80c8f795, inset 0 0 6px #80c8f754;
-  transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
-}
-
-.marker::after {
-  top: 50%;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  background: #f3faff;
-  clip-path: polygon(50% 0, 100% 100%, 50% 80%, 0 100%);
-  transform: translate(-50%, -50%);
+.glyph::after {
+  background: var(--cursor-facet);
+  clip-path: polygon(29% 28%, 65% 44%, 44% 65%);
+  content: "";
 }
 
 .scope[data-star-cursor="action"] .marker {
-  --cursor-color: #ffd2ec;
+  --cursor-edge: #ffe3f1;
+  --cursor-facet: #f48dbf;
+  --cursor-glow: #e969abbd;
 }
 
-.scope[data-star-cursor="action"] .marker::before {
-  box-shadow: 0 0 11px #fb7eba, inset 0 0 6px #fb7eba86;
-  transform: scale(1.23);
+.scope[data-star-cursor] .marker[data-pressed] {
+  --cursor-edge: #fff;
+  --cursor-facet: #fff;
 }
 
-.scope[data-star-cursor="action"] .marker[data-pressed]::before {
-  transform: scale(0.8);
+.marker[data-pressed] .glyph {
+  transform: scale(0.79);
+  transition-duration: 50ms;
 }

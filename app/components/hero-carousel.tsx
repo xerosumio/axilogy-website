@@ -71,7 +71,7 @@ const slides = [
   },
 ];
 
-export default function HeroCarousel({ onInteraction }: { onInteraction: () => void }) {
+export default function HeroCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
 
@@ -125,7 +125,6 @@ export default function HeroCarousel({ onInteraction }: { onInteraction: () => v
 
   const respondToClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     flashControl(event.currentTarget);
-    onInteraction();
   };
 
   return (

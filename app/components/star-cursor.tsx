@@ -17,13 +17,23 @@ export default function StarCursor({ scopeRef }: { scopeRef: RefObject<HTMLEleme
       "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)",
     );
 
-    const release = () => {
+    let releaseTimer: number | undefined;
+
+    const clearPress = () => {
+      window.clearTimeout(releaseTimer);
+      releaseTimer = undefined;
       delete marker.dataset.pressed;
+    };
+
+    const release = (event: PointerEvent) => {
+      if (event.button !== 0 || marker.dataset.pressed === undefined) return;
+      window.clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(clearPress, 75);
     };
 
     const hide = () => {
       delete scope.dataset.starCursor;
-      release();
+      clearPress();
     };
 
     const move = (event: PointerEvent) => {
@@ -39,14 +49,17 @@ export default function StarCursor({ scopeRef }: { scopeRef: RefObject<HTMLEleme
         return;
       }
 
-      marker.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
+      marker.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
       const mode = action ? "action" : "aim";
       if (scope.dataset.starCursor !== mode) scope.dataset.starCursor = mode;
     };
 
     const press = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") hide();
-      else if (event.button === 0 && scope.dataset.starCursor === "action") marker.dataset.pressed = "";
+      if (event.button !== 0) return;
+      move(event);
+      if (!scope.dataset.starCursor) return;
+      clearPress();
+      marker.dataset.pressed = "";
     };
 
     scope.addEventListener("pointermove", move, { passive: true });
@@ -69,5 +82,9 @@ export default function StarCursor({ scopeRef }: { scopeRef: RefObject<HTMLEleme
     };
   }, [scopeRef]);
 
-  return <div ref={markerRef} className={styles.marker} aria-hidden="true" />;
+  return (
+    <div ref={markerRef} className={styles.marker} aria-hidden="true">
+      <span className={styles.glyph} />
+    </div>
+  );
 }

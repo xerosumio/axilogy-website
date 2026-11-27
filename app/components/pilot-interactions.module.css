@@ -33,7 +33,6 @@
 
 .secondary:hover,
 .secondary:active,
-.secondary[aria-pressed="true"],
 .secondary[aria-expanded="true"] {
   background-color: #1e2d48;
   border-color: #b0ddff;
@@ -66,13 +65,6 @@
     transform: none;
     translate: none;
   }
-}
-
-.soundButton {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-radius: 50%;
 }
 
 .serviceCard {
