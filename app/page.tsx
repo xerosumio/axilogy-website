@@ -8,13 +8,18 @@ import SoftwareDevelopmentServices from "./components/software-development-servi
 import CaseStudies from "./components/case-studies"
 import ITConsulting from "./components/it-consulting"
 import Footer from "./components/footer"
+import StarCursor from "./components/star-cursor"
+import Starfield from "./components/starfield"
+import starCursorStyles from "./components/star-cursor.module.css"
 import { useSmoothScroll } from "./hooks/useSmoothScroll"
 
 export default function Home() {
   const sectionsRef = useSmoothScroll()
+  const homeRef = useRef<HTMLElement>(null)
 
   return (
-    <main className="min-h-screen bg-purple-950">
+    <main ref={homeRef} className={`min-h-screen bg-purple-950 ${starCursorStyles.scope}`}>
+      <StarCursor scopeRef={homeRef} />
       <Navbar />
       <div ref={(el) => (sectionsRef.current[0] = el)}>
         <HeroCarousel />
@@ -32,7 +37,7 @@ export default function Home() {
         <ITConsulting />
       </div>
       <div ref={(el) => (sectionsRef.current[5] = el)}>
-        <Footer />
+        <Footer background={<Starfield />} />
       </div>
     </main>
   )

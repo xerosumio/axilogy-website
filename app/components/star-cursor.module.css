@@ -1,0 +1,57 @@
+.scope[data-star-cursor],
+.scope[data-star-cursor] * {
+  cursor: none !important;
+}
+
+.marker {
+  --cursor-color: #b8e9ff;
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.scope[data-star-cursor] .marker {
+  visibility: visible;
+}
+
+.marker::before,
+.marker::after {
+  position: absolute;
+  content: "";
+}
+
+.marker::before {
+  inset: 1px;
+  border: 1px solid var(--cursor-color);
+  border-radius: 50%;
+  box-shadow: 0 0 9px #80c8f795, inset 0 0 6px #80c8f754;
+  transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.marker::after {
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: #f3faff;
+  clip-path: polygon(50% 0, 100% 100%, 50% 80%, 0 100%);
+  transform: translate(-50%, -50%);
+}
+
+.scope[data-star-cursor="action"] .marker {
+  --cursor-color: #ffd2ec;
+}
+
+.scope[data-star-cursor="action"] .marker::before {
+  box-shadow: 0 0 11px #fb7eba, inset 0 0 6px #fb7eba86;
+  transform: scale(1.23);
+}
+
+.scope[data-star-cursor="action"] .marker[data-pressed]::before {
+  transform: scale(0.8);
+}

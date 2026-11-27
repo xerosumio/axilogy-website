@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Code, Smartphone, Building2, Palette, GitMerge } from "lucide-react"
 import Image from "next/image"
+import Starfield from "./starfield"
 
 const services = [
   {
@@ -47,6 +48,7 @@ export default function SoftwareDevelopmentServices() {
           className="object-cover"
           priority
         />
+        <Starfield />
       </div>
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Our Software Development Services</h2>

@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Image from "next/image"
+import Starfield from "./starfield"
 
 const consultingServices = [
   {
@@ -83,6 +84,7 @@ export default function ITConsulting() {
           className="object-cover"
           priority
         />
+        <Starfield />
       </div>
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">IT Consulting and Strategy</h2>

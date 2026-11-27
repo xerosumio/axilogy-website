@@ -1,23 +1,22 @@
-import { useEffect, useRef, type RefObject } from "react";
+"use client";
+
+import { useEffect, useRef } from "react";
 
 const starColors = ["#e4f3ff", "#9edaff", "#edc9ff"];
+const minimumVisibleRatio = 0.01;
 
-export default function HeroStarfield({
-  surfaceRef,
-}: {
-  surfaceRef: RefObject<HTMLElement>;
-}) {
+export default function Starfield({ hero = false }: { hero?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const surface = surfaceRef.current;
     const canvas = canvasRef.current;
+    const surface = canvas?.closest<HTMLElement>("section, footer");
     const context = canvas?.getContext("2d");
     if (!surface || !canvas || !context) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
-    const stars = Array.from({ length: 108 }, () => ({
+    const stars = Array.from({ length: hero ? 108 : 76 }, () => ({
       x: Math.random(),
       y: Math.random(),
       depth: 0.2 + Math.random() * 0.8,
@@ -44,7 +43,7 @@ export default function HeroStarfield({
       const radius = 174;
       if (active) {
         const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius);
-        glow.addColorStop(0, `rgba(92, 181, 255, ${pointer.strength * 0.2})`);
+        glow.addColorStop(0, `rgba(92, 181, 255, ${pointer.strength * (hero ? 0.2 : 0.15)})`);
         glow.addColorStop(1, "rgba(92, 181, 255, 0)");
         ctx.fillStyle = glow;
         ctx.fillRect(pointer.x - radius, pointer.y - radius, radius * 2, radius * 2);
@@ -79,7 +78,7 @@ export default function HeroStarfield({
       ctx.globalAlpha = 1;
 
       const meteor = (time % 11 - 0.8) / 1.05;
-      if (finePointer.matches && meteor > 0 && meteor < 1) {
+      if (hero && finePointer.matches && meteor > 0 && meteor < 1) {
         const x = width * (0.67 + 0.25 * meteor);
         const y = height * (0.13 + 0.23 * meteor);
         const length = Math.min(124, width * 0.12) * Math.sin(meteor * Math.PI);
@@ -106,9 +105,18 @@ export default function HeroStarfield({
     }
 
     function syncAnimation() {
-      const canDraw = width > 0 && height > 0;
-      const shouldAnimate = canDraw && onScreen && !document.hidden && !reducedMotion.matches;
+      const shouldAnimate = onScreen && width > 0 && height > 0 && !document.hidden && !reducedMotion.matches;
       if (shouldAnimate) {
+        const desktop = finePointer.matches;
+        const scale = Math.min(window.devicePixelRatio || 1, desktop ? 1.5 : 1, Math.sqrt(2_000_000 / (width * height)));
+        const pixelWidth = Math.max(1, Math.floor(width * scale));
+        const pixelHeight = Math.max(1, Math.floor(height * scale));
+        if (canvas!.width !== pixelWidth || canvas!.height !== pixelHeight) {
+          canvas!.width = pixelWidth;
+          canvas!.height = pixelHeight;
+          context!.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+        }
+        count = Math.min(desktop ? stars.length : 34, Math.max(18, Math.round((width * height) / 10400)));
         if (frame === undefined) frame = window.requestAnimationFrame(tick);
         return;
       }
@@ -117,23 +125,21 @@ export default function HeroStarfield({
       lastDraw = undefined;
       pointer.inside = false;
       pointer.strength = 0;
-      if (reducedMotion.matches) context!.clearRect(0, 0, width, height);
+      // Release full-size backing buffers for offscreen or disabled sections.
+      if (canvas!.width > 0 || canvas!.height > 0) {
+        canvas!.width = 0;
+        canvas!.height = 0;
+      }
     }
 
     function resize() {
       width = canvas!.clientWidth;
       height = canvas!.clientHeight;
-      const desktop = finePointer.matches;
-      const scale = Math.min(window.devicePixelRatio || 1, desktop ? 1.5 : 1);
-      canvas!.width = Math.round(width * scale);
-      canvas!.height = Math.round(height * scale);
-      context!.setTransform(scale, 0, 0, scale, 0, 0);
-      count = Math.min(desktop ? stars.length : 34, Math.max(18, Math.round((width * height) / 10400)));
       syncAnimation();
     }
 
     function movePointer(event: PointerEvent) {
-      if (!finePointer.matches || reducedMotion.matches || event.pointerType === "touch") return;
+      if (frame === undefined || !finePointer.matches || event.pointerType === "touch") return;
       const bounds = surface!.getBoundingClientRect();
       pointer.targetX = event.clientX - bounds.left;
       pointer.targetY = event.clientY - bounds.top;
@@ -155,9 +161,9 @@ export default function HeroStarfield({
 
     const resizeObserver = new ResizeObserver(resize);
     const visibilityObserver = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
+      onScreen = entry.intersectionRatio >= minimumVisibleRatio;
       syncAnimation();
-    });
+    }, { threshold: minimumVisibleRatio });
     resizeObserver.observe(surface);
     visibilityObserver.observe(surface);
     resize();
@@ -177,11 +183,13 @@ export default function HeroStarfield({
       reducedMotion.removeEventListener("change", syncAnimation);
       finePointer.removeEventListener("change", changePointerMode);
     };
-  }, [surfaceRef]);
+  }, [hero]);
 
   return (
     <canvas
       ref={canvasRef}
+      width={0}
+      height={0}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-10 h-full w-full"
     />

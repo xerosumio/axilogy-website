@@ -1,9 +1,11 @@
 import Link from "next/link"
+import type { ReactNode } from "react"
 
-export default function Footer() {
+export default function Footer({ background }: { background?: ReactNode }) {
   return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="container mx-auto px-4">
+    <footer className={`bg-gray-900 text-white py-12${background ? " relative isolate" : ""}`}>
+      {background}
+      <div className={`container mx-auto px-4${background ? " relative z-20" : ""}`}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <h3 className="text-xl font-bold mb-4">Axilogy</h3>

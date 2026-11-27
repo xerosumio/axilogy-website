@@ -13,7 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { Triangle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import HeroStarfield from "./hero-starfield";
+import Starfield from "./starfield";
 
 const AutoChangingText = () => {
   const [text, setText] = React.useState("TRADITIONAL");
@@ -71,7 +71,6 @@ const slides = [
 
 export default function HeroCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const heroRef = React.useRef<HTMLElement>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -123,7 +122,7 @@ export default function HeroCarousel() {
   };
 
   return (
-    <section ref={heroRef} className="relative min-h-screen bg-black flex items-center">
+    <section className="relative min-h-screen bg-black flex items-center">
       <style jsx>{`
         ${rotateUpKeyframes}
         ${rotateUpStyles}
@@ -139,7 +138,7 @@ export default function HeroCarousel() {
           priority
           quality={100}
         />
-        <HeroStarfield surfaceRef={heroRef} />
+        <Starfield hero />
       </div>
 
       <div className="relative z-20 container mx-auto px-4 pt-32">
