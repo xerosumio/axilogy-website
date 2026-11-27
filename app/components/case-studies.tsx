@@ -1,11 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, type WheelEvent } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel"
+import { Button } from "@/components/ui/button"
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import Image from "next/image"
 import Starfield from "./starfield"
+import { flashControl } from "./pilot-feedback"
+import styles from "./pilot-interactions.module.css"
 
 const caseStudies = [
   {
@@ -51,6 +54,7 @@ const caseStudies = [
   },
   {
     title: "AI-Powered Invoice Data Extraction",
+    hasDisclosure: true,
     description:
       "This project involved developing an AI-powered solution to streamline invoice processing for our clients. We created a web application that utilizes Optical Character Recognition (OCR) to accurately extract key data from invoices, such as invoice numbers, dates, and amounts.",
     strengths: [
@@ -92,8 +96,28 @@ const caseStudies = [
   },
 ]
 
-export default function CaseStudies() {
+function keepInvoiceScroll(event: WheelEvent<HTMLDivElement>) {
+  const { scrollTop, scrollHeight, clientHeight } = event.currentTarget
+  const canScroll = event.deltaY > 0 ? scrollTop + clientHeight < scrollHeight - 1 : scrollTop > 0
+  if (event.deltaY !== 0 && canScroll) event.stopPropagation()
+}
+
+export default function CaseStudies({ onInteraction }: { onInteraction: () => void }) {
   const [activeIndex, setActiveIndex] = useState(0)
+  const [api, setApi] = useState<CarouselApi>()
+  const [invoiceOpen, setInvoiceOpen] = useState(false)
+
+  useEffect(() => {
+    if (!api) return
+    const select = () => setActiveIndex(api.selectedScrollSnap())
+    select()
+    api.on("select", select)
+    api.on("reInit", select)
+    return () => {
+      api.off("select", select)
+      api.off("reInit", select)
+    }
+  }, [api])
 
   return (
     <section id="case-studies" className="py-24 relative min-h-screen flex items-center">
@@ -110,19 +134,45 @@ export default function CaseStudies() {
       </div>
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Case Studies</h2>
-        <Carousel className="w-full max-w-6xl mx-auto" onSelect={(index) => setActiveIndex(index)}>
+        <Carousel className="w-full max-w-6xl mx-auto" setApi={setApi}>
           <CarouselContent>
             {caseStudies.map((study, index) => (
               <CarouselItem key={index}>
-                <Card className="bg-gray-800/90 border-gray-700 overflow-hidden h-[70vh] flex flex-col">
-                  <div className="p-8 flex-grow overflow-auto">
+                <Card className={`overflow-hidden h-[70vh] flex flex-col ${study.hasDisclosure ? styles.invoiceCard : "bg-gray-800/90 border-gray-700"}`}>
+                  <div
+                    className={`flex-grow overflow-auto ${study.hasDisclosure ? "p-5 md:p-8" : "p-8"}`}
+                    onWheel={study.hasDisclosure ? keepInvoiceScroll : undefined}
+                  >
                     <div className="flex flex-col lg:flex-row gap-8 h-full">
                       <div className="flex-1">
                         <CardHeader className="p-0 mb-6">
                           <CardTitle className="text-2xl font-bold text-white mb-4">{study.title}</CardTitle>
-                          <CardDescription className="text-gray-400 text-lg">{study.description}</CardDescription>
+                          <CardDescription className={study.hasDisclosure ? "text-slate-300 text-base leading-relaxed" : "text-gray-400 text-lg"}>
+                            {study.description}
+                          </CardDescription>
                         </CardHeader>
-                        <CardContent className="p-0">
+                        {study.hasDisclosure && (
+                          <Button
+                            type="button"
+                            className={`${styles.control} ${styles.secondary} ${styles.disclosure}`}
+                            aria-expanded={invoiceOpen}
+                            aria-controls="invoice-case-details"
+                            tabIndex={activeIndex === index ? 0 : -1}
+                            onClick={(event) => {
+                              flashControl(event.currentTarget)
+                              onInteraction()
+                              setInvoiceOpen((open) => !open)
+                            }}
+                          >
+                            {invoiceOpen ? "Hide details" : "View details"}
+                            <ChevronDown aria-hidden="true" />
+                          </Button>
+                        )}
+                        <CardContent
+                          className={`p-0 ${study.hasDisclosure ? styles.invoiceDetails : ""}`}
+                          id={study.hasDisclosure ? "invoice-case-details" : undefined}
+                          hidden={study.hasDisclosure && !invoiceOpen}
+                        >
                           <h3 className="text-xl font-semibold text-white mb-4 uppercase tracking-wide">
                             Our Strength
                           </h3>
@@ -146,7 +196,7 @@ export default function CaseStudies() {
                               alt={`Case study visualization for ${study.title}`}
                               width={800}
                               height={600}
-                              className="rounded-lg object-contain w-full h-auto"
+                              className={`rounded-lg object-contain w-full h-auto ${study.hasDisclosure ? styles.invoiceImage : ""}`}
                             />
                           </div>
                         </div>

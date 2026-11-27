@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import { Triangle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Starfield from "./starfield";
+import { flashControl } from "./pilot-feedback";
+import styles from "./pilot-interactions.module.css";
 
 const AutoChangingText = () => {
   const [text, setText] = React.useState("TRADITIONAL");
@@ -69,7 +71,7 @@ const slides = [
   },
 ];
 
-export default function HeroCarousel() {
+export default function HeroCarousel({ onInteraction }: { onInteraction: () => void }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
 
@@ -121,6 +123,11 @@ export default function HeroCarousel() {
     }
   };
 
+  const respondToClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    flashControl(event.currentTarget);
+    onInteraction();
+  };
+
   return (
     <section className="relative min-h-screen bg-black flex items-center">
       <style jsx>{`
@@ -163,12 +170,16 @@ export default function HeroCarousel() {
                     {slide.buttons.map((buttonText, buttonIndex) => (
                       <Button
                         key={buttonIndex}
+                        type="button"
                         size="lg"
-                        className={`bg-pink-600 hover:bg-pink-700 text-white font-bold px-8 py-6 text-lg rounded-full transition-all duration-300 ${
+                        className={`${styles.control} ${styles.heroButton} ${buttonIndex === 0 ? styles.primary : styles.secondary} text-lg ${
                           index === activeIndex ? "slide-in" : ""
                         }`}
                         style={{ animationDelay: `${buttonIndex * 0.1}s` }}
-                        onClick={() => handleButtonClick(buttonText)}
+                        onClick={(event) => {
+                          respondToClick(event);
+                          handleButtonClick(buttonText);
+                        }}
                       >
                         {buttonText}
                       </Button>
@@ -178,12 +189,14 @@ export default function HeroCarousel() {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="left-0  bg-pink-600 hover:bg-pink-700 text-white">
-            <Triangle className="h-4 w-4 rotate-[-90deg]" />
-          </CarouselPrevious>
-          <CarouselNext className="right-0  bg-pink-600 hover:bg-pink-700 text-white">
-            <Triangle className="h-4 w-4 rotate-90" />
-          </CarouselNext>
+          <div className={styles.heroArrows}>
+            <CarouselPrevious className={`left-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`} onClickCapture={respondToClick}>
+              <Triangle className="h-4 w-4 rotate-[-90deg]" />
+            </CarouselPrevious>
+            <CarouselNext className={`right-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`} onClickCapture={respondToClick}>
+              <Triangle className="h-4 w-4 rotate-90" />
+            </CarouselNext>
+          </div>
         </Carousel>
       </div>
     </section>

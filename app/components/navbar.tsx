@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
-export default function Navbar() {
+export default function Navbar({ trailingControl }: { trailingControl?: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
 
@@ -57,10 +57,10 @@ export default function Navbar() {
               alt="Axilogy Logo"
               width={200}
               height={70}
-              className="object-contain"
+              className={trailingControl ? "object-contain md:w-36 lg:w-[200px]" : "object-contain"}
             />
           </button>
-          <div className="hidden md:flex items-center gap-8">
+          <div className={`hidden md:flex items-center ${trailingControl ? "ml-auto mr-3 gap-3 lg:mr-5 lg:gap-8" : "gap-8"}`}>
             <button
               onClick={navigateToTop}
               className="text-white hover:text-white/80 font-medium bg-transparent border-none cursor-pointer"
@@ -146,6 +146,7 @@ export default function Navbar() {
               Call Us Now
             </Button>
           </div>
+          {trailingControl}
         </div>
       </div>
     </nav>

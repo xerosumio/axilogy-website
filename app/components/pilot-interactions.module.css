@@ -1,0 +1,159 @@
+.control {
+  border: 1px solid transparent;
+  font-weight: 650;
+  transition: scale 120ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.control:active:not(:disabled) {
+  scale: 0.97;
+}
+
+.control:focus-visible {
+  outline: 2px solid #a5deff;
+  outline-offset: 3px;
+}
+
+.primary {
+  background-color: #ad2a65;
+  border-color: #d66a9c;
+  color: #fff;
+}
+
+.primary:hover {
+  background-color: #c33173;
+  border-color: #f7a8ca;
+}
+
+.secondary {
+  background-color: #111b32f0;
+  border-color: #6382a9;
+  color: #eff7ff;
+}
+
+.secondary:hover,
+.secondary:active,
+.secondary[aria-pressed="true"],
+.secondary[aria-expanded="true"] {
+  background-color: #1e2d48;
+  border-color: #b0ddff;
+  color: #fff;
+}
+
+.control:active:not(:disabled) {
+  border-color: #ffc5e3;
+}
+
+.heroButton {
+  min-height: 46px;
+  border-radius: 9999px;
+  padding-inline: 1.7rem;
+}
+
+.heroArrows { display: contents; }
+
+@media (max-width: 640px) {
+  .heroArrows {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .heroArrows .heroArrow {
+    position: static;
+    min-width: 44px;
+    min-height: 44px;
+    transform: none;
+    translate: none;
+  }
+}
+
+.soundButton {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.serviceCard {
+  --light-x: 50%;
+  --light-y: 20%;
+  background-color: #111a2d;
+  border-color: #58718f;
+  transition: border-color 150ms ease-out;
+}
+
+.serviceCard::after {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  background: radial-gradient(145px circle at var(--light-x) var(--light-y), #bde6ff, transparent 90%) border-box;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+  transition: opacity 150ms ease-out;
+}
+
+.serviceVeil {
+  background: linear-gradient(165deg, #0d172bf5 0%, #111a2dea 44%, #17264071 100%);
+}
+
+.serviceIcon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #729ac3;
+  border-radius: 9px;
+  background-color: #1b2c47;
+  color: #b1dcff;
+  transition: color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.serviceCard:active { border-color: #b8defa; }
+
+@media (hover: hover) and (pointer: fine) {
+  .serviceCard:hover { border-color: #92bada; }
+  .serviceCard:hover::after { opacity: 0.92; }
+  .serviceCard:hover .serviceIcon { border-color: #bce6ff; color: #e8f6ff; }
+}
+
+.invoiceCard {
+  border-color: #6685a9;
+  background-color: #111b2eee;
+}
+
+.invoiceImage {
+  border: 1px solid #4c6587;
+  border-radius: 8px;
+}
+
+.disclosure {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: 6px;
+}
+
+.disclosure svg { transition: rotate 150ms ease-out; }
+.disclosure[aria-expanded="true"] svg { rotate: 180deg; }
+
+.invoiceDetails {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #45628a;
+}
+
+.invoiceDetails:not([hidden]) { animation: reveal-details 170ms ease-out; }
+
+@keyframes reveal-details {
+  from { opacity: 0; translate: 0 -5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control, .serviceCard, .serviceCard::after, .serviceIcon, .disclosure svg { transition: none; }
+  .control:active:not(:disabled) { scale: 1; }
+  .invoiceDetails:not([hidden]) { animation: none; }
+}
