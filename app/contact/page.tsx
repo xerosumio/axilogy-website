@@ -10,11 +10,11 @@ import { Label } from "@/components/ui/label"
 import { Mail } from "lucide-react"
 import Navbar from "../components/navbar"
 import Footer from "../components/footer"
-import { useSmoothScroll } from "../hooks/useSmoothScroll"
+import { flashControl } from "../components/pilot-feedback"
+import styles from "../components/pilot-interactions.module.css"
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const sectionsRef = useSmoothScroll(3)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -42,7 +42,6 @@ export default function ContactPage() {
         </div>
 
         <div
-          ref={(el) => (sectionsRef.current[0] = el)}
           className="min-h-screen flex items-center justify-center relative z-10"
         >
           <div className="container mx-auto px-4 py-16">
@@ -59,7 +58,6 @@ export default function ContactPage() {
         </div>
 
         <div
-          ref={(el) => (sectionsRef.current[1] = el)}
           className="min-h-screen flex items-center justify-center relative z-10"
         >
           <div className="container mx-auto px-4 py-16">
@@ -126,7 +124,8 @@ export default function ContactPage() {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full bg-pink-600 hover:bg-pink-700 text-white"
+                    className={`w-full bg-pink-600 hover:bg-pink-700 text-white ${styles.pressable}`}
+                    onClickCapture={flashControl}
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? "Sending..." : "Send Message"}
@@ -137,7 +136,7 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div ref={(el) => (sectionsRef.current[2] = el)} className="relative z-10">
+        <div className="relative z-10">
           <Footer />
         </div>
       </div>

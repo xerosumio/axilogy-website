@@ -1,15 +1,17 @@
-import { useEffect, useRef, type RefObject } from "react";
+"use client";
+
+import { useEffect, useRef } from "react";
 import styles from "./star-cursor.module.css";
 
 const actions = 'a[href], button, [role="button"], [role="link"], [role="menuitem"], [role="tab"]';
 const nativeControls = 'input, textarea, select, [contenteditable], [disabled], [aria-disabled="true"]';
 const readableText = "p, h1, h2, h3, h4, h5, h6, label";
 
-export default function StarCursor({ scopeRef }: { scopeRef: RefObject<HTMLElement> }) {
+export default function StarCursor() {
   const markerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const scope = scopeRef.current;
+    const scope = document.body;
     const marker = markerRef.current;
     if (!scope || !marker) return;
 
@@ -80,7 +82,7 @@ export default function StarCursor({ scopeRef }: { scopeRef: RefObject<HTMLEleme
       window.removeEventListener("blur", hide);
       supportsCursor.removeEventListener("change", hide);
     };
-  }, [scopeRef]);
+  }, []);
 
   return (
     <div ref={markerRef} className={styles.marker} aria-hidden="true">

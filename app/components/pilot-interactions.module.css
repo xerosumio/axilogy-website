@@ -1,15 +1,21 @@
 .control {
   border: 1px solid transparent;
   font-weight: 650;
+}
+
+.control,
+.pressable {
   transition: scale 120ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 
-.control:active:not(:disabled) {
+.control:active:not(:disabled),
+.pressable:active:not(:disabled) {
   scale: 0.97;
 }
 
-.control:focus-visible {
+.control:focus-visible,
+.pressable:focus-visible {
   outline: 2px solid #a5deff;
   outline-offset: 3px;
 }
@@ -191,7 +197,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .control, .serviceCard, .serviceCard::after, .serviceIcon, .disclosure svg { transition: none; }
-  .control:active:not(:disabled) { scale: 1; }
+  .control, .pressable, .serviceCard, .serviceCard::after, .serviceIcon, .disclosure svg { transition: none; }
+  .control:active:not(:disabled), .pressable:active:not(:disabled) { scale: 1; }
   .caseDetails:not([hidden]), .invoiceWorkflow li { animation: none; }
 }

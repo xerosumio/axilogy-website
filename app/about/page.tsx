@@ -1,31 +1,23 @@
 "use client"
 import { motion, useScroll, useTransform } from "framer-motion"
-import Image from "next/image"
-import Navbar from "../components/navbar"
-import { useSmoothScroll } from "../hooks/useSmoothScroll"
+import SectionSky from "../components/section-sky"
+import skyStyles from "../components/starfield.module.css"
+
+const visionImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-dZa9aawTRb3zF9iEg8FgAfMng8BIrk.png"
+const nightSkyImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-M8KbRforV1gCy3zq5KBtX56fYtD3Fq.png"
 
 export default function AboutPage() {
-  const sectionsRef = useSmoothScroll(4) // Updated to use 4 sections
-
   const { scrollYProgress } = useScroll()
   const opacity = useTransform(scrollYProgress, [0, 0.5, 1], [1, 0.5, 0])
 
   return (
-    <main className="bg-gray-900">
-      <Navbar />
+    <main className={`bg-gray-900 ${skyStyles.scope}`}>
       {/* Vision Section */}
       <section
-        ref={(el) => (sectionsRef.current[0] = el)}
-        className="min-h-screen flex items-center relative overflow-hidden"
+        className="min-h-screen flex items-center relative overflow-x-clip"
       >
         <motion.div className="absolute inset-0 z-0" style={{ opacity }}>
-          <div className="absolute inset-0 bg-black/60 z-10" />
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-dZa9aawTRb3zF9iEg8FgAfMng8BIrk.png"
-            alt="Background"
-            fill
-            className="object-cover"
-          />
+          <SectionSky blend={false} image={{ src: visionImage }} shadeClassName="bg-black/60" />
         </motion.div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -51,18 +43,9 @@ export default function AboutPage() {
 
       {/* Values Section */}
       <section
-        ref={(el) => (sectionsRef.current[1] = el)}
-        className="min-h-screen py-24 flex items-center relative overflow-hidden"
+        className="min-h-screen py-24 flex items-center relative overflow-x-clip"
       >
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-black/60 z-10" />
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-M8KbRforV1gCy3zq5KBtX56fYtD3Fq.png"
-            alt="Starry night sky background"
-            fill
-            className="object-cover"
-          />
-        </div>
+        <SectionSky image={{ src: nightSkyImage }} shadeClassName="bg-black/60" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0 }}
@@ -116,18 +99,9 @@ export default function AboutPage() {
 
       {/* Client Experience Section */}
       <section
-        ref={(el) => (sectionsRef.current[2] = el)}
-        className="min-h-screen py-24 flex items-center relative overflow-hidden"
+        className="min-h-screen py-24 flex items-center relative overflow-x-clip"
       >
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-black/60 z-10" />
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-M8KbRforV1gCy3zq5KBtX56fYtD3Fq.png"
-            alt="Starry night sky background"
-            fill
-            className="object-cover"
-          />
-        </div>
+        <SectionSky image={{ src: nightSkyImage }} shadeClassName="bg-black/60" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0 }}
@@ -152,10 +126,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Footer Section */}
-      <section ref={(el) => (sectionsRef.current[3] = el)} className="relative z-10">
-        {/* Footer component is now rendered in the layout */}
-      </section>
     </main>
   )
 }

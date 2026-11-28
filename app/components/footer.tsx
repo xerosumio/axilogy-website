@@ -1,9 +1,10 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
+import skyStyles from "./starfield.module.css"
 
 export default function Footer({ background }: { background?: ReactNode }) {
   return (
-    <footer className={`bg-gray-900 text-white py-12${background ? " relative isolate" : ""}`}>
+    <footer className={`bg-gray-900 text-white py-12${background ? ` relative isolate ${skyStyles.scope} ${skyStyles.footer}` : ""}`}>
       {background}
       <div className={`container mx-auto px-4${background ? " relative z-20" : ""}`}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

@@ -1,4 +1,4 @@
-.home {
+.scope {
   --sky-blend-height: clamp(88px, 18vh, 172px);
 }
 
@@ -14,12 +14,12 @@
   mask-image: linear-gradient(to bottom, transparent, #000 var(--sky-blend-height));
 }
 
-.home > footer {
+.footer {
   --footer-sky: #111827;
   background-color: var(--footer-sky);
 }
 
-.home > footer::before {
+.footer::before {
   position: absolute;
   z-index: 0;
   top: calc(-1 * var(--sky-blend-height));
@@ -42,7 +42,7 @@
 }
 
 @media (max-width: 767px) {
-  .home {
+  .scope {
     --sky-blend-height: clamp(52px, 12vh, 92px);
   }
 }

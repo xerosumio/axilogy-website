@@ -32,10 +32,11 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { useSmoothScroll } from "../hooks/useSmoothScroll";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { flashControl } from "../components/pilot-feedback";
+import styles from "../components/pilot-interactions.module.css";
 export default function PricingPage() {
   const router = useRouter();
   const handleCallUsNowClick = () => {
@@ -49,7 +50,6 @@ export default function PricingPage() {
     }, 100);
   };
 
-  const sectionsRef = useSmoothScroll();
   const [activeSlide, setActiveSlide] = useState(0);
 
   const specs = [
@@ -128,7 +128,6 @@ export default function PricingPage() {
       </div>
 
       <section
-        ref={(el) => (sectionsRef.current[0] = el)}
         className="min-h-screen flex items-center justify-center py-24 relative z-10"
       >
         <div className="container mx-auto px-4">
@@ -195,8 +194,9 @@ export default function PricingPage() {
                         <div className="text-center md:text-left">
                           <Button
                             onClick={handleCallUsNowClick}
+                            onClickCapture={flashControl}
                             size="lg"
-                            className="bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6 py-3 text-base rounded-full w-full md:w-auto"
+                            className={`bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6 py-3 text-base rounded-full w-full md:w-auto ${styles.pressable}`}
                           >
                             Get Started with CUBYAI
                           </Button>
@@ -264,10 +264,16 @@ export default function PricingPage() {
             </CarouselContent>
 
             <div className="flex justify-center mt-4 space-x-4">
-              <CarouselPrevious className="relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white">
+              <CarouselPrevious
+                className={`relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white ${styles.pressable}`}
+                onClickCapture={flashControl}
+              >
                 <ChevronLeft className="h-6 w-6" />
               </CarouselPrevious>
-              <CarouselNext className="relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white">
+              <CarouselNext
+                className={`relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white ${styles.pressable}`}
+                onClickCapture={flashControl}
+              >
                 <ChevronRight className="h-6 w-6" />
               </CarouselNext>
             </div>
@@ -276,7 +282,6 @@ export default function PricingPage() {
       </section>
 
       <section
-        ref={(el) => (sectionsRef.current[1] = el)}
         className="min-h-screen flex items-center justify-center py-12 px-4 relative z-10"
       >
         <div className="container mx-auto max-w-6xl">
@@ -347,7 +352,6 @@ export default function PricingPage() {
       </section>
 
       <section
-        ref={(el) => (sectionsRef.current[2] = el)}
         className="min-h-screen flex items-center justify-center py-24 relative z-10"
       >
         <div className="container mx-auto px-4 text-center">
@@ -371,7 +375,8 @@ export default function PricingPage() {
             </p>
             <Button
               size="lg"
-              className="btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-4 text-lg rounded-full"
+              className={`btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-4 text-lg rounded-full ${styles.pressable}`}
+              onClickCapture={flashControl}
             >
               Contact Us for More Information
             </Button>

@@ -1,6 +1,5 @@
 "use client";
 import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,11 +18,16 @@ import {
   Shield,
   DollarSign,
 } from "lucide-react";
-import { useSmoothScroll } from "../hooks/useSmoothScroll";
 import { useRouter } from "next/navigation";
+import { flashControl } from "../components/pilot-feedback";
+import styles from "../components/pilot-interactions.module.css";
+import SectionSky from "../components/section-sky";
+import skyStyles from "../components/starfield.module.css";
+
+const setupImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gr27tj1DZWVH2rZvsrSMEo5kQfXFKf.png";
+const carbonFiberImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QGHcWGjNR7LqcUVtu2MrF2fjDW7UVm.png";
 
 export default function CubyProductPage() {
-  const sectionsRef = useSmoothScroll();
   const router = useRouter();
 
   const handleContactClick = () => {
@@ -38,23 +42,16 @@ export default function CubyProductPage() {
   };
 
   return (
-    <main className="bg-gray-900 min-h-screen">
+    <main className={`bg-gray-900 min-h-screen ${skyStyles.scope}`}>
       {/* Hero Section */}
       <section
-        ref={(el) => (sectionsRef.current[0] = el)}
-        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        className="relative min-h-screen flex items-center justify-center overflow-x-clip"
       >
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm z-10" />
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gr27tj1DZWVH2rZvsrSMEo5kQfXFKf.png"
-            alt="CUBY AI Mini PC Setup"
-            fill
-            className="object-cover"
-            priority
-            quality={100}
-          />
-        </div>
+        <SectionSky
+          blend={false}
+          image={{ src: setupImage, priority: true, quality: 100 }}
+          shadeClassName="bg-black/40 backdrop-blur-sm"
+        />
         <div className="container mx-auto px-4 relative z-20">
           <div className="max-w-3xl">
             <motion.div
@@ -73,7 +70,8 @@ export default function CubyProductPage() {
               <div className="flex gap-4">
                 <Button
                   size="lg"
-                  className="bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full"
+                  className={`bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
+                  onClickCapture={flashControl}
                   onClick={() => {
                     const featuresSection =
                       document.getElementById("key-features");
@@ -84,14 +82,14 @@ export default function CubyProductPage() {
                 >
                   Learn More <ChevronRight className="ml-2 h-5 w-5" />
                 </Button>
-                <Link href="/pricing">
-                  <Button
-                    size="lg"
-                    className="bg-white hover:bg-gray-100 text-pink-600 font-semibold px-8 py-6 text-lg rounded-full"
-                  >
-                    View Pricing
-                  </Button>
-                </Link>
+                <Button
+                  asChild
+                  size="lg"
+                  className={`bg-white hover:bg-gray-100 text-pink-600 font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
+                  onClickCapture={flashControl}
+                >
+                  <Link href="/pricing">View Pricing</Link>
+                </Button>
               </div>
             </motion.div>
           </div>
@@ -101,19 +99,9 @@ export default function CubyProductPage() {
       {/* Key Features Section */}
       <section
         id="key-features"
-        ref={(el) => (sectionsRef.current[1] = el)}
-        className="py-24 relative overflow-hidden min-h-screen flex items-center"
+        className="py-24 relative overflow-x-clip min-h-screen flex items-center"
       >
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-black/50 z-10" />
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QGHcWGjNR7LqcUVtu2MrF2fjDW7UVm.png"
-            alt="Carbon fiber background with red accents"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
+        <SectionSky image={{ src: carbonFiberImage, priority: true }} />
         <div className="container mx-auto px-4 relative z-20">
           <h2 className="text-4xl font-bold text-white mb-12 text-center">
             Key Features
@@ -184,19 +172,9 @@ export default function CubyProductPage() {
 
       {/* Benefits Section */}
       <section
-        ref={(el) => (sectionsRef.current[2] = el)}
-        className="py-24 relative overflow-hidden bg-gray-800 min-h-screen flex items-center"
+        className="py-24 relative overflow-x-clip bg-gray-800 min-h-screen flex items-center"
       >
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-black/50 z-10" />
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QGHcWGjNR7LqcUVtu2MrF2fjDW7UVm.png"
-            alt="Carbon fiber background with red accents"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
+        <SectionSky image={{ src: carbonFiberImage, priority: true }} />
         <div className="container mx-auto px-4 relative z-20">
           <h2 className="text-4xl font-bold text-white mb-12 text-center">
             Benefits
@@ -267,19 +245,9 @@ export default function CubyProductPage() {
 
       {/* Call to Action Section */}
       <section
-        ref={(el) => (sectionsRef.current[3] = el)}
-        className="py-24 relative overflow-hidden min-h-screen flex items-center"
+        className="py-24 relative overflow-x-clip min-h-screen flex items-center"
       >
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-black/50 z-10" />
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QGHcWGjNR7LqcUVtu2MrF2fjDW7UVm.png"
-            alt="Carbon fiber background with red accents"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
+        <SectionSky image={{ src: carbonFiberImage, priority: true }} />
         <div className="container mx-auto px-4 text-center relative z-20">
           <h2 className="text-4xl font-bold text-white mb-6">
             Ready to Empower Your Business with AI?
@@ -292,7 +260,8 @@ export default function CubyProductPage() {
           </p>
           <Button
             size="lg"
-            className="btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full"
+            className={`btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
+            onClickCapture={flashControl}
             onClick={handleContactClick}
           >
             Contact Us for More Information

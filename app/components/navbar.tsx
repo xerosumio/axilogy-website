@@ -53,7 +53,11 @@ export default function Navbar({ home = false }: { home?: boolean }) {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-transparent">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-20">
-          <button onClick={navigateToTop} className="flex items-center bg-transparent border-none cursor-pointer">
+          <button
+            onClick={navigateToTop}
+            onClickCapture={flashControl}
+            className={`flex items-center bg-transparent border-none cursor-pointer ${styles.pressable}`}
+          >
             <Image
               src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-removebg-preview%20(58)-mZibRQ3DsnjQ6LFSiFsepd2zzJs8jI.png"
               alt="Axilogy Logo"
@@ -65,13 +69,20 @@ export default function Navbar({ home = false }: { home?: boolean }) {
           <div className="hidden md:flex items-center gap-8">
             <button
               onClick={navigateToTop}
-              className="text-white hover:text-white/80 font-medium bg-transparent border-none cursor-pointer"
+              onClickCapture={flashControl}
+              className={`text-white hover:text-white/80 font-medium bg-transparent border-none cursor-pointer ${styles.pressable}`}
             >
               HOME
             </button>
             <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
               <DropdownMenuTrigger
-                className="text-white hover:text-white/80 font-medium"
+                className={`text-white hover:text-white/80 font-medium ${styles.pressable}`}
+                onPointerDown={(event) => {
+                  if (event.button === 0 && !event.ctrlKey) flashControl(event)
+                }}
+                onKeyDown={(event) => {
+                  if (!event.repeat && ["Enter", " ", "ArrowDown"].includes(event.key)) flashControl(event)
+                }}
                 onMouseEnter={() => setIsOpen(true)}
                 onMouseLeave={() => setIsOpen(false)}
               >
@@ -88,7 +99,8 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                       setIsOpen(false)
                       navigateToSection("ai-services")
                     }}
-                    className="text-white hover:text-black hover:bg-white w-full text-left p-2 rounded transition-colors duration-200"
+                    className={`text-white hover:text-black hover:bg-white w-full text-left p-2 rounded ${styles.pressable}`}
+                    onClickCapture={flashControl}
                   >
                     AI Services
                   </button>
@@ -99,7 +111,8 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                       setIsOpen(false)
                       navigateToSection("software-development-services")
                     }}
-                    className="text-white hover:text-black hover:bg-white w-full text-left p-2 rounded transition-colors duration-200"
+                    className={`text-white hover:text-black hover:bg-white w-full text-left p-2 rounded ${styles.pressable}`}
+                    onClickCapture={flashControl}
                   >
                     Software Development
                   </button>
@@ -110,7 +123,8 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                       setIsOpen(false)
                       navigateToSection("it-consulting")
                     }}
-                    className="text-white hover:text-black hover:bg-white w-full text-left p-2 rounded transition-colors duration-200"
+                    className={`text-white hover:text-black hover:bg-white w-full text-left p-2 rounded ${styles.pressable}`}
+                    onClickCapture={flashControl}
                   >
                     IT Consulting
                   </button>
@@ -121,7 +135,8 @@ export default function Navbar({ home = false }: { home?: boolean }) {
                       setIsOpen(false)
                       navigateToSection("case-studies")
                     }}
-                    className="text-white hover:text-black hover:bg-white w-full text-left p-2 rounded transition-colors duration-200"
+                    className={`text-white hover:text-black hover:bg-white w-full text-left p-2 rounded ${styles.pressable}`}
+                    onClickCapture={flashControl}
                   >
                     Case Studies
                   </button>
@@ -130,13 +145,15 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             </DropdownMenu>
             <button
               onClick={() => router.push("/product")}
-              className="text-white hover:text-white/80 font-medium bg-transparent border-none cursor-pointer"
+              onClickCapture={flashControl}
+              className={`text-white hover:text-white/80 font-medium bg-transparent border-none cursor-pointer ${styles.pressable}`}
             >
               PRODUCT
             </button>
             <button
               onClick={handleAboutUsClick}
-              className="text-white hover:text-white/80 font-medium bg-transparent border-none cursor-pointer"
+              onClickCapture={flashControl}
+              className={`text-white hover:text-white/80 font-medium bg-transparent border-none cursor-pointer ${styles.pressable}`}
             >
               ABOUT US
             </button>
@@ -144,8 +161,8 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               variant="default"
               className={home
                 ? `px-6 rounded-full ${styles.control} ${styles.primary}`
-                : "bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6"}
-              onClickCapture={home ? flashControl : undefined}
+                : `bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6 ${styles.pressable}`}
+              onClickCapture={flashControl}
               onClick={handleCallUsNowClick}
             >
               Call Us Now
