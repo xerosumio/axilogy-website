@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { playClickSound } from "./click-sound";
+import styles from "./starfield.module.css";
 
 const starColors = ["#e4f3ff", "#9edaff", "#edc9ff"];
 const minimumVisibleRatio = 0.01;
+const foreground = 'a, button, input, select, textarea, label, h1, h2, h3, h4, h5, h6, p, [contenteditable], [role="button"], [role="link"], [role="menuitem"], [data-starfield-content]';
 
 export default function Starfield({ hero = false }: { hero?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rippleRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const ripple = rippleRef.current;
     const surface = canvas?.closest<HTMLElement>("section, footer");
     const context = canvas?.getContext("2d");
-    if (!surface || !canvas || !context) return;
+    if (!surface || !canvas || !context || !ripple) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
@@ -32,6 +37,28 @@ export default function Starfield({ hero = false }: { hero?: boolean }) {
     let frame: number | undefined;
     let lastDraw: number | undefined;
     let elapsed = 0;
+    let rippleAnimation: Animation | undefined;
+
+    const showSkyRipple = (event: MouseEvent) => {
+      const target = event.target;
+      if (event.button !== 0 || event.detail === 0 || event.defaultPrevented ||
+          !(target instanceof Element) || target.closest(foreground)) return;
+
+      playClickSound(0.046);
+      if (reducedMotion.matches) return;
+
+      const bounds = surface.getBoundingClientRect();
+      ripple.style.left = `${event.clientX - bounds.left}px`;
+      ripple.style.top = `${event.clientY - bounds.top}px`;
+      rippleAnimation?.cancel();
+      rippleAnimation = ripple.animate?.(
+        [
+          { opacity: 0.52, transform: "translate(-50%, -50%) scale(0.47)" },
+          { opacity: 0, transform: "translate(-50%, -50%) scale(1.3)" },
+        ],
+        { duration: 235, easing: "cubic-bezier(.18,.55,.38,1)" },
+      );
+    };
 
     function draw(ctx: CanvasRenderingContext2D, time: number) {
       ctx.clearRect(0, 0, width, height);
@@ -121,6 +148,7 @@ export default function Starfield({ hero = false }: { hero?: boolean }) {
         return;
       }
       if (frame !== undefined) window.cancelAnimationFrame(frame);
+      rippleAnimation?.cancel();
       frame = undefined;
       lastDraw = undefined;
       pointer.inside = false;
@@ -169,16 +197,19 @@ export default function Starfield({ hero = false }: { hero?: boolean }) {
     resize();
     surface.addEventListener("pointermove", movePointer, { passive: true });
     surface.addEventListener("pointerleave", leavePointer);
+    surface.addEventListener("click", showSkyRipple);
     document.addEventListener("visibilitychange", syncAnimation);
     reducedMotion.addEventListener("change", syncAnimation);
     finePointer.addEventListener("change", changePointerMode);
 
     return () => {
       if (frame !== undefined) window.cancelAnimationFrame(frame);
+      rippleAnimation?.cancel();
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       surface.removeEventListener("pointermove", movePointer);
       surface.removeEventListener("pointerleave", leavePointer);
+      surface.removeEventListener("click", showSkyRipple);
       document.removeEventListener("visibilitychange", syncAnimation);
       reducedMotion.removeEventListener("change", syncAnimation);
       finePointer.removeEventListener("change", changePointerMode);
@@ -186,12 +217,17 @@ export default function Starfield({ hero = false }: { hero?: boolean }) {
   }, [hero]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      width={0}
-      height={0}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-10 h-full w-full"
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        width={0}
+        height={0}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+      />
+      <span className={styles.rippleLayer} aria-hidden="true">
+        <span ref={rippleRef} className={styles.ripple} />
+      </span>
+    </>
   );
 }

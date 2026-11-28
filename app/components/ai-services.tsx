@@ -61,6 +61,7 @@ export default function AIServices() {
           {services.map((service, index) => (
             <Card
               key={index}
+              data-starfield-content
               className={`bg-gray-800 border-gray-700 relative overflow-hidden ${
                 service.backgroundImage ? "min-h-[400px]" : ""
               } ${index === 0 ? styles.serviceCard : ""}`}

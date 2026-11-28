@@ -92,7 +92,7 @@ export default function ITConsulting() {
           <CarouselContent>
             {consultingServices.map((service, index) => (
               <CarouselItem key={index}>
-                <Card className="bg-gray-800/90 border-gray-700 overflow-hidden h-[70vh] flex flex-col">
+                <Card data-starfield-content className="bg-gray-800/90 border-gray-700 overflow-hidden h-[70vh] flex flex-col">
                   <div className="p-8 flex-grow overflow-auto">
                     <div className="flex flex-col lg:flex-row gap-8 h-full">
                       <div className="flex-1">

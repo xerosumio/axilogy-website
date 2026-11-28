@@ -1,4 +1,7 @@
+import { playClickSound } from "./click-sound"
+
 export function flashControl(button: HTMLButtonElement) {
+  playClickSound()
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
   button.animate?.(

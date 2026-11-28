@@ -54,7 +54,7 @@ export default function SoftwareDevelopmentServices() {
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Our Software Development Services</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => (
-            <Card key={index} className="bg-gray-800 border-gray-700 relative overflow-hidden">
+            <Card key={index} data-starfield-content className="bg-gray-800 border-gray-700 relative overflow-hidden">
               {service.backgroundImage ? (
                 <>
                   <div className="absolute inset-0 z-0">

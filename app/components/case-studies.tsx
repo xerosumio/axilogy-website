@@ -138,7 +138,7 @@ export default function CaseStudies() {
           <CarouselContent>
             {caseStudies.map((study, index) => (
               <CarouselItem key={index}>
-                <Card className={`overflow-hidden h-[70vh] flex flex-col ${study.hasDisclosure ? styles.invoiceCard : "bg-gray-800/90 border-gray-700"}`}>
+                <Card data-starfield-content className={`overflow-hidden h-[70vh] flex flex-col ${study.hasDisclosure ? styles.invoiceCard : "bg-gray-800/90 border-gray-700"}`}>
                   <div
                     className={`flex-grow overflow-auto ${study.hasDisclosure ? "p-5 md:p-8" : "p-8"}`}
                     onWheel={study.hasDisclosure ? keepInvoiceScroll : undefined}
