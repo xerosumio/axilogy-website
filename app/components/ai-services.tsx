@@ -1,7 +1,7 @@
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Eye, TrendingUp, Brain, Lightbulb } from "lucide-react"
 import Image from "next/image"
-import Starfield from "./starfield"
+import SectionSky from "./section-sky"
 import { ServiceCard, ServiceCardIcon } from "./service-card"
 import styles from "./pilot-interactions.module.css"
 
@@ -35,17 +35,7 @@ const services = [
 export default function AIServices() {
   return (
     <section id="ai-services" className="py-24 relative min-h-screen flex items-center">
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-black/50 z-10" />
-        <Image
-          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-M8KbRforV1gCy3zq5KBtX56fYtD3Fq.png"
-          alt="Starry night sky background"
-          fill
-          className="object-cover"
-          priority
-        />
-        <Starfield scrollParallax />
-      </div>
+      <SectionSky scrollParallax />
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Our AI Services</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">

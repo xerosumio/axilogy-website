@@ -6,7 +6,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Button } from "@/components/ui/button"
 import { ChevronDown, FileText, ScanLine, Table2 } from "lucide-react"
 import Image from "next/image"
-import Starfield from "./starfield"
+import SectionSky from "./section-sky"
 import { ServiceCard } from "./service-card"
 import { flashControl } from "./pilot-feedback"
 import styles from "./pilot-interactions.module.css"
@@ -122,17 +122,7 @@ export default function CaseStudies() {
 
   return (
     <section id="case-studies" className="py-24 relative min-h-screen flex items-center">
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-black/50 z-10" />
-        <Image
-          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-M8KbRforV1gCy3zq5KBtX56fYtD3Fq.png"
-          alt="Starry night sky background"
-          fill
-          className="object-cover"
-          priority
-        />
-        <Starfield />
-      </div>
+      <SectionSky />
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Case Studies</h2>
         <Carousel className="w-full max-w-6xl mx-auto" aria-label="Case studies" setApi={setApi}>

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -13,7 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { Triangle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import Starfield from "./starfield";
+import SectionSky from "./section-sky";
 import { flashControl } from "./pilot-feedback";
 import styles from "./pilot-interactions.module.css";
 
@@ -130,18 +129,7 @@ export default function HeroCarousel() {
         ${rotateUpStyles}
         ${slideInKeyframes}
       `}</style>
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-black/30 z-10" />
-        <Image
-          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-dZa9aawTRb3zF9iEg8FgAfMng8BIrk.png"
-          alt="Deep space nebula background"
-          fill
-          className="object-cover opacity-70 mix-blend-overlay"
-          priority
-          quality={100}
-        />
-        <Starfield hero scrollParallax />
-      </div>
+      <SectionSky hero scrollParallax />
 
       <div className="relative z-20 container mx-auto px-4 pt-32">
         <Carousel

@@ -11,13 +11,16 @@ const foreground = 'a, button, input, select, textarea, label, h1, h2, h3, h4, h
 export default function Starfield({
   hero = false,
   scrollParallax = false,
-}: { hero?: boolean; scrollParallax?: boolean }) {
+  entryGlow = false,
+}: { hero?: boolean; scrollParallax?: boolean; entryGlow?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rippleRef = useRef<HTMLSpanElement>(null);
+  const entryGlowRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ripple = rippleRef.current;
+    const glow = entryGlowRef.current;
     const surface = canvas?.closest<HTMLElement>("section, footer");
     const context = canvas?.getContext("2d");
     if (!surface || !canvas || !context || !ripple) return;
@@ -66,22 +69,28 @@ export default function Starfield({
       );
     };
 
-    function scrollOffset() {
-      if (!scrollParallax) return 0;
+    function updateScrollEffects() {
+      if (!scrollParallax && !glow) return 0;
 
       const { scrollY, innerHeight } = window;
+      const compact = width < 768 || !finePointer.matches;
       if (scrollY !== lastScrollY || innerHeight !== lastViewportHeight) {
         lastScrollY = scrollY;
         lastViewportHeight = innerHeight;
         const bounds = surface!.getBoundingClientRect();
         const seam = hero ? bounds.bottom : bounds.top;
-        const progress = Math.max(0, Math.min(1, 1 - seam / innerHeight));
+        const progress = Math.max(0, Math.min(1, 1 - seam / Math.max(1, innerHeight)));
         // Ease into the shift at the bottom of the viewport and settle as the seam reaches the top.
         transitionProgress = progress * progress * (3 - 2 * progress);
+
+        if (glow) {
+          const strength = 4 * transitionProgress * (1 - transitionProgress);
+          const opacity = String(Math.round(strength * (compact ? 500 : 1000)) / 1000);
+          if (glow.style.opacity !== opacity) glow.style.opacity = opacity;
+        }
       }
 
-      const travel = width < 768 || !finePointer.matches ? 16 : 64;
-      return transitionProgress * travel;
+      return scrollParallax ? transitionProgress * (compact ? 16 : 64) : 0;
     }
 
     function draw(ctx: CanvasRenderingContext2D, time: number) {
@@ -100,7 +109,7 @@ export default function Starfield({
         ctx.fillRect(pointer.x - radius, pointer.y - radius, radius * 2, radius * 2);
       }
 
-      const scrollShift = scrollOffset();
+      const scrollShift = updateScrollEffects();
       const margin = 28;
       const verticalSpan = height + margin * 2;
       for (let index = 0; index < count; index++) {
@@ -177,8 +186,10 @@ export default function Starfield({
       rippleAnimation?.cancel();
       frame = undefined;
       lastDraw = undefined;
+      lastScrollY = undefined;
       pointer.inside = false;
       pointer.strength = 0;
+      if (glow) glow.style.opacity = "0";
       // Release full-size backing buffers for offscreen or disabled sections.
       if (canvas!.width > 0 || canvas!.height > 0) {
         canvas!.width = 0;
@@ -241,10 +252,11 @@ export default function Starfield({
       reducedMotion.removeEventListener("change", syncAnimation);
       finePointer.removeEventListener("change", changePointerMode);
     };
-  }, [hero, scrollParallax]);
+  }, [hero, scrollParallax, entryGlow]);
 
   return (
     <>
+      {entryGlow && <span ref={entryGlowRef} className={styles.entryGlow} aria-hidden="true" />}
       <canvas
         ref={canvasRef}
         width={0}

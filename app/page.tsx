@@ -11,12 +11,13 @@ import Footer from "./components/footer"
 import StarCursor from "./components/star-cursor"
 import Starfield from "./components/starfield"
 import starCursorStyles from "./components/star-cursor.module.css"
+import skyStyles from "./components/starfield.module.css"
 
 export default function Home() {
   const homeRef = useRef<HTMLElement>(null)
 
   return (
-    <main ref={homeRef} className={`min-h-screen bg-purple-950 ${starCursorStyles.scope}`}>
+    <main ref={homeRef} className={`min-h-screen bg-purple-950 ${starCursorStyles.scope} ${skyStyles.home}`}>
       <StarCursor scopeRef={homeRef} />
       <Navbar home />
       <HeroCarousel />
@@ -24,7 +25,7 @@ export default function Home() {
       <SoftwareDevelopmentServices />
       <CaseStudies />
       <ITConsulting />
-      <Footer background={<Starfield />} />
+      <Footer background={<Starfield entryGlow />} />
     </main>
   )
 }

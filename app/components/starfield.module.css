@@ -1,3 +1,56 @@
+.home {
+  --sky-blend-height: clamp(88px, 18vh, 172px);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.incomingBackdrop {
+  top: calc(-1 * var(--sky-blend-height));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--sky-blend-height));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--sky-blend-height));
+}
+
+.home > footer {
+  --footer-sky: #111827;
+  background-color: var(--footer-sky);
+}
+
+.home > footer::before {
+  position: absolute;
+  z-index: 0;
+  top: calc(-1 * var(--sky-blend-height));
+  inset-inline: 0;
+  height: var(--sky-blend-height);
+  background: linear-gradient(to bottom, transparent, var(--footer-sky));
+  pointer-events: none;
+  content: "";
+}
+
+.entryGlow {
+  position: absolute;
+  z-index: 1;
+  top: calc(-0.75 * var(--sky-blend-height));
+  inset-inline: 0;
+  height: calc(2.25 * var(--sky-blend-height));
+  background: radial-gradient(ellipse at 55% 44%, rgb(112 171 255 / 36%), rgb(106 97 232 / 15%) 39%, transparent 73%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .home {
+    --sky-blend-height: clamp(52px, 12vh, 92px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entryGlow { display: none; }
+}
+
 .rippleLayer {
   position: absolute;
   z-index: 10;
