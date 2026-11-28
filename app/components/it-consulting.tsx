@@ -3,10 +3,11 @@
 import { useState } from "react"
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import Image from "next/image"
 import Starfield from "./starfield"
 import { ServiceCard } from "./service-card"
+import { flashControl } from "./pilot-feedback"
+import styles from "./pilot-interactions.module.css"
 
 const consultingServices = [
   {
@@ -107,8 +108,8 @@ export default function ITConsulting() {
                           </h3>
                           <div className="space-y-4">
                             {service.strengths.map((strength, idx) => (
-                              <div key={idx} className="group">
-                                <h4 className="text-pink-500 text-lg font-semibold mb-2 group-hover:text-pink-600 transition-colors">
+                              <div key={idx}>
+                                <h4 className="text-sky-200 text-lg font-semibold mb-2">
                                   {strength.title}
                                 </h4>
                                 <p className="text-gray-400">{strength.description}</p>
@@ -137,12 +138,14 @@ export default function ITConsulting() {
             ))}
           </CarouselContent>
           <div className="flex justify-center mt-8 space-x-4">
-            <CarouselPrevious className="relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white">
-              <ChevronLeft className="h-6 w-6" />
-            </CarouselPrevious>
-            <CarouselNext className="relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white">
-              <ChevronRight className="h-6 w-6" />
-            </CarouselNext>
+            <CarouselPrevious
+              className={`relative inset-0 size-11 translate-y-0 ${styles.control} ${styles.secondary}`}
+              onClickCapture={flashControl}
+            />
+            <CarouselNext
+              className={`relative inset-0 size-11 translate-y-0 ${styles.control} ${styles.secondary}`}
+              onClickCapture={flashControl}
+            />
           </div>
         </Carousel>
       </div>

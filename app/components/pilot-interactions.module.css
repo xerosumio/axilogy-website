@@ -104,7 +104,7 @@
   transition: color 150ms ease-out, border-color 150ms ease-out;
 }
 
-.serviceCard:active { border-color: #b8defa; }
+.serviceCard:focus-within { border-color: #b8defa; }
 
 @media (hover: hover) and (pointer: fine) {
   .serviceCard:hover { border-color: #92bada; }
@@ -112,14 +112,15 @@
   .serviceCard:hover .serviceIcon { border-color: #bce6ff; color: #e8f6ff; }
 }
 
-.invoiceCard {
-  border-color: #6685a9;
-  background-color: #111b2eee;
-}
-
 .invoiceImage {
   border: 1px solid #4c6587;
   border-radius: 8px;
+}
+
+.casePreview img {
+  max-height: clamp(8rem, 28vh, 15rem);
+  object-fit: cover;
+  object-position: top;
 }
 
 .disclosure {
@@ -131,21 +132,66 @@
 .disclosure svg { transition: rotate 150ms ease-out; }
 .disclosure[aria-expanded="true"] svg { rotate: 180deg; }
 
-.invoiceDetails {
+.caseDetails {
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid #45628a;
 }
 
-.invoiceDetails:not([hidden]) { animation: reveal-details 170ms ease-out; }
+.caseDetails:not([hidden]) { animation: reveal-details 170ms ease-out; }
 
 @keyframes reveal-details {
   from { opacity: 0; translate: 0 -5px; }
   to { opacity: 1; translate: 0 0; }
 }
 
+.invoiceWorkflow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.invoiceWorkflow li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0.65rem 0.25rem;
+  border: 1px solid #729ac3;
+  border-radius: 6px;
+  background: #1b2c47;
+  color: #ddf1ff;
+  animation: unfold-invoice 260ms cubic-bezier(.2,.65,.34,1) both;
+}
+
+.invoiceWorkflow li:nth-child(2) {
+  --layer-start: -85%;
+  --layer-depth: -0.4rem;
+  margin-top: 0.4rem;
+  border-color: #9b9dcd;
+  background: #282b48;
+  animation-delay: 45ms;
+}
+
+.invoiceWorkflow li:nth-child(3) {
+  --layer-start: -170%;
+  --layer-depth: -0.8rem;
+  margin-top: 0.8rem;
+  border-color: #aaa5de;
+  background: #302c50;
+  color: #ece9ff;
+  animation-delay: 90ms;
+}
+
+@keyframes unfold-invoice {
+  from { opacity: 0; translate: var(--layer-start, 0) var(--layer-depth, 0); scale: 0.93; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .control, .serviceCard, .serviceCard::after, .serviceIcon, .disclosure svg { transition: none; }
   .control:active:not(:disabled) { scale: 1; }
-  .invoiceDetails:not([hidden]) { animation: none; }
+  .caseDetails:not([hidden]), .invoiceWorkflow li { animation: none; }
 }

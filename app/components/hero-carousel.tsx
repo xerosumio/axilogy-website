@@ -123,10 +123,6 @@ export default function HeroCarousel() {
     }
   };
 
-  const respondToClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    flashControl(event.currentTarget);
-  };
-
   return (
     <section className="relative min-h-screen bg-black flex items-center">
       <style jsx>{`
@@ -176,7 +172,7 @@ export default function HeroCarousel() {
                         }`}
                         style={{ animationDelay: `${buttonIndex * 0.1}s` }}
                         onClick={(event) => {
-                          respondToClick(event);
+                          flashControl(event);
                           handleButtonClick(buttonText);
                         }}
                       >
@@ -189,10 +185,10 @@ export default function HeroCarousel() {
             ))}
           </CarouselContent>
           <div className={styles.heroArrows}>
-            <CarouselPrevious className={`left-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`} onClickCapture={respondToClick}>
+            <CarouselPrevious className={`left-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`} onClickCapture={flashControl}>
               <Triangle className="h-4 w-4 rotate-[-90deg]" />
             </CarouselPrevious>
-            <CarouselNext className={`right-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`} onClickCapture={respondToClick}>
+            <CarouselNext className={`right-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`} onClickCapture={flashControl}>
               <Triangle className="h-4 w-4 rotate-90" />
             </CarouselNext>
           </div>

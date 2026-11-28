@@ -1,6 +1,8 @@
+import type { MouseEvent } from "react"
 import { playClickSound } from "./click-sound"
 
-export function flashControl(button: HTMLButtonElement) {
+export function flashControl(event: MouseEvent<HTMLButtonElement>) {
+  const button = event.currentTarget
   playClickSound()
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 

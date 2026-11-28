@@ -20,7 +20,7 @@ export default function Home() {
   return (
     <main ref={homeRef} className={`min-h-screen bg-purple-950 ${starCursorStyles.scope}`}>
       <StarCursor scopeRef={homeRef} />
-      <Navbar />
+      <Navbar home />
       <div ref={(el) => (sectionsRef.current[0] = el)}>
         <HeroCarousel />
       </div>

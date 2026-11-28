@@ -1,12 +1,13 @@
 "use client"
 
 import { useEffect, useState, type WheelEvent } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel"
 import { Button } from "@/components/ui/button"
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronDown, FileText, ScanLine, Table2 } from "lucide-react"
 import Image from "next/image"
 import Starfield from "./starfield"
+import { ServiceCard } from "./service-card"
 import { flashControl } from "./pilot-feedback"
 import styles from "./pilot-interactions.module.css"
 
@@ -54,7 +55,7 @@ const caseStudies = [
   },
   {
     title: "AI-Powered Invoice Data Extraction",
-    hasDisclosure: true,
+    invoiceWorkflow: true,
     description:
       "This project involved developing an AI-powered solution to streamline invoice processing for our clients. We created a web application that utilizes Optical Character Recognition (OCR) to accurately extract key data from invoices, such as invoice numbers, dates, and amounts.",
     strengths: [
@@ -96,7 +97,13 @@ const caseStudies = [
   },
 ]
 
-function keepInvoiceScroll(event: WheelEvent<HTMLDivElement>) {
+const invoiceLayers = [
+  { label: "Invoice", icon: FileText },
+  { label: "OCR", icon: ScanLine },
+  { label: "Data", icon: Table2 },
+]
+
+function keepCaseScroll(event: WheelEvent<HTMLDivElement>) {
   const { scrollTop, scrollHeight, clientHeight } = event.currentTarget
   const canScroll = event.deltaY > 0 ? scrollTop + clientHeight < scrollHeight - 1 : scrollTop > 0
   if (event.deltaY !== 0 && canScroll) event.stopPropagation()
@@ -105,7 +112,7 @@ function keepInvoiceScroll(event: WheelEvent<HTMLDivElement>) {
 export default function CaseStudies() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [api, setApi] = useState<CarouselApi>()
-  const [invoiceOpen, setInvoiceOpen] = useState(false)
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
 
   useEffect(() => {
     if (!api) return
@@ -134,85 +141,97 @@ export default function CaseStudies() {
       </div>
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Case Studies</h2>
-        <Carousel className="w-full max-w-6xl mx-auto" setApi={setApi}>
+        <Carousel className="w-full max-w-6xl mx-auto" aria-label="Case studies" setApi={setApi}>
           <CarouselContent>
-            {caseStudies.map((study, index) => (
-              <CarouselItem key={index}>
-                <Card data-starfield-content className={`overflow-hidden h-[70vh] flex flex-col ${study.hasDisclosure ? styles.invoiceCard : "bg-gray-800/90 border-gray-700"}`}>
-                  <div
-                    className={`flex-grow overflow-auto ${study.hasDisclosure ? "p-5 md:p-8" : "p-8"}`}
-                    onWheel={study.hasDisclosure ? keepInvoiceScroll : undefined}
-                  >
-                    <div className="flex flex-col lg:flex-row gap-8 h-full">
-                      <div className="flex-1">
-                        <CardHeader className="p-0 mb-6">
-                          <CardTitle className="text-2xl font-bold text-white mb-4">{study.title}</CardTitle>
-                          <CardDescription className={study.hasDisclosure ? "text-slate-300 text-base leading-relaxed" : "text-gray-400 text-lg"}>
-                            {study.description}
-                          </CardDescription>
-                        </CardHeader>
-                        {study.hasDisclosure && (
+            {caseStudies.map((study, index) => {
+              const expanded = expandedIndex === index
+              const detailsId = `case-study-${index}-details`
+              const imageId = `case-study-${index}-image`
+
+              return (
+                <CarouselItem key={index}>
+                  <ServiceCard className="overflow-hidden h-[70vh] flex flex-col">
+                    <div className="flex-grow overflow-auto p-5 md:p-8" onWheel={keepCaseScroll}>
+                      <div className="flex flex-col lg:flex-row gap-8 h-full">
+                        <div className="flex-1">
+                          <CardHeader className="p-0 mb-6">
+                            <CardTitle className="text-2xl font-bold text-white mb-4">{study.title}</CardTitle>
+                            <CardDescription className="text-slate-300 text-base leading-relaxed">
+                              {study.description}
+                            </CardDescription>
+                          </CardHeader>
                           <Button
                             type="button"
                             className={`${styles.control} ${styles.secondary} ${styles.disclosure}`}
-                            aria-expanded={invoiceOpen}
-                            aria-controls="invoice-case-details"
+                            aria-expanded={expanded}
+                            aria-controls={study.invoiceWorkflow ? detailsId : `${detailsId} ${imageId}`}
                             tabIndex={activeIndex === index ? 0 : -1}
                             onClick={(event) => {
-                              flashControl(event.currentTarget)
-                              setInvoiceOpen((open) => !open)
+                              flashControl(event)
+                              setExpandedIndex((current) => current === index ? null : index)
                             }}
                           >
-                            {invoiceOpen ? "Hide details" : "View details"}
+                            {expanded ? "Hide details" : "View details"}
                             <ChevronDown aria-hidden="true" />
                           </Button>
-                        )}
-                        <CardContent
-                          className={`p-0 ${study.hasDisclosure ? styles.invoiceDetails : ""}`}
-                          id={study.hasDisclosure ? "invoice-case-details" : undefined}
-                          hidden={study.hasDisclosure && !invoiceOpen}
-                        >
-                          <h3 className="text-xl font-semibold text-white mb-4 uppercase tracking-wide">
-                            Our Strength
-                          </h3>
-                          <div className="space-y-4">
-                            {study.strengths.map((strength, idx) => (
-                              <div key={idx} className="group">
-                                <h4 className="text-pink-500 text-lg font-semibold mb-2 group-hover:text-pink-600 transition-colors">
-                                  {strength.title}
-                                </h4>
-                                <p className="text-gray-400">{strength.description}</p>
-                              </div>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </div>
-                      {study.image && (
-                        <div className="lg:w-[45%] flex-shrink-0">
-                          <div className="sticky top-8">
-                            <Image
-                              src={study.image || "/placeholder.svg"}
-                              alt={`Case study visualization for ${study.title}`}
-                              width={800}
-                              height={600}
-                              className={`rounded-lg object-contain w-full h-auto ${study.hasDisclosure ? styles.invoiceImage : ""}`}
-                            />
-                          </div>
+                          <CardContent className={`p-0 ${styles.caseDetails}`} id={detailsId} hidden={!expanded}>
+                            {study.invoiceWorkflow && (
+                              <ol className={styles.invoiceWorkflow} aria-label="Invoice extraction workflow">
+                                {invoiceLayers.map(({ label, icon: Icon }) => (
+                                  <li key={label}>
+                                    <Icon size={20} aria-hidden="true" />
+                                    <span>{label}</span>
+                                  </li>
+                                ))}
+                              </ol>
+                            )}
+                            <h3 className="text-xl font-semibold text-white mb-4 uppercase tracking-wide">
+                              Our Strength
+                            </h3>
+                            <div className="space-y-4">
+                              {study.strengths.map((strength, idx) => (
+                                <div key={idx}>
+                                  <h4 className="text-sky-200 text-lg font-semibold mb-2">
+                                    {strength.title}
+                                  </h4>
+                                  <p className="text-gray-400">{strength.description}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </CardContent>
                         </div>
-                      )}
+                        {study.image && (
+                          <div
+                            className={`lg:w-[45%] flex-shrink-0 ${!study.invoiceWorkflow && !expanded ? styles.casePreview : ""}`}
+                            id={imageId}
+                          >
+                            <div className="sticky top-8">
+                              <Image
+                                src={study.image || "/placeholder.svg"}
+                                alt={`Case study visualization for ${study.title}`}
+                                width={800}
+                                height={600}
+                                className={`rounded-lg object-contain w-full h-auto ${study.invoiceWorkflow ? styles.invoiceImage : ""}`}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </Card>
-              </CarouselItem>
-            ))}
+                  </ServiceCard>
+                </CarouselItem>
+              )
+            })}
           </CarouselContent>
           <div className="flex justify-center mt-8 space-x-4">
-            <CarouselPrevious className="relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white">
-              <ChevronLeft className="h-6 w-6" />
-            </CarouselPrevious>
-            <CarouselNext className="relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white">
-              <ChevronRight className="h-6 w-6" />
-            </CarouselNext>
+            <CarouselPrevious
+              className={`relative inset-0 size-11 translate-y-0 ${styles.control} ${styles.secondary}`}
+              onClickCapture={flashControl}
+            />
+            <CarouselNext
+              className={`relative inset-0 size-11 translate-y-0 ${styles.control} ${styles.secondary}`}
+              onClickCapture={flashControl}
+            />
           </div>
         </Carousel>
       </div>

@@ -5,8 +5,10 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { flashControl } from "./pilot-feedback"
+import styles from "./pilot-interactions.module.css"
 
-export default function Navbar() {
+export default function Navbar({ home = false }: { home?: boolean }) {
   const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
 
@@ -140,7 +142,10 @@ export default function Navbar() {
             </button>
             <Button
               variant="default"
-              className="bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6"
+              className={home
+                ? `px-6 rounded-full ${styles.control} ${styles.primary}`
+                : "bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6"}
+              onClickCapture={home ? flashControl : undefined}
               onClick={handleCallUsNowClick}
             >
               Call Us Now
