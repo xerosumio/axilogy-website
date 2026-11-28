@@ -140,7 +140,7 @@ export default function HeroCarousel() {
           priority
           quality={100}
         />
-        <Starfield hero />
+        <Starfield hero scrollParallax />
       </div>
 
       <div className="relative z-20 container mx-auto px-4 pt-32">

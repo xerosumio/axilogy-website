@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type WheelEvent } from "react"
+import { useEffect, useState } from "react"
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel"
 import { Button } from "@/components/ui/button"
@@ -103,12 +103,6 @@ const invoiceLayers = [
   { label: "Data", icon: Table2 },
 ]
 
-function keepCaseScroll(event: WheelEvent<HTMLDivElement>) {
-  const { scrollTop, scrollHeight, clientHeight } = event.currentTarget
-  const canScroll = event.deltaY > 0 ? scrollTop + clientHeight < scrollHeight - 1 : scrollTop > 0
-  if (event.deltaY !== 0 && canScroll) event.stopPropagation()
-}
-
 export default function CaseStudies() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [api, setApi] = useState<CarouselApi>()
@@ -151,7 +145,7 @@ export default function CaseStudies() {
               return (
                 <CarouselItem key={index}>
                   <ServiceCard className="overflow-hidden h-[70vh] flex flex-col">
-                    <div className="flex-grow overflow-auto p-5 md:p-8" onWheel={keepCaseScroll}>
+                    <div className="flex-grow overflow-auto p-5 md:p-8">
                       <div className="flex flex-col lg:flex-row gap-8 h-full">
                         <div className="flex-1">
                           <CardHeader className="p-0 mb-6">
