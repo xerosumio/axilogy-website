@@ -1,8 +1,8 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Eye, TrendingUp, Brain, Lightbulb } from "lucide-react"
 import Image from "next/image"
-import type { PointerEvent } from "react"
 import Starfield from "./starfield"
+import { ServiceCard, ServiceCardIcon } from "./service-card"
 import styles from "./pilot-interactions.module.css"
 
 const services = [
@@ -32,15 +32,6 @@ const services = [
   },
 ]
 
-function aimCardLight(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-
-  const card = event.currentTarget
-  const bounds = card.getBoundingClientRect()
-  card.style.setProperty("--light-x", `${event.clientX - bounds.left}px`)
-  card.style.setProperty("--light-y", `${event.clientY - bounds.top}px`)
-}
-
 export default function AIServices() {
   return (
     <section id="ai-services" className="py-24 relative min-h-screen flex items-center">
@@ -59,13 +50,11 @@ export default function AIServices() {
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Our AI Services</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {services.map((service, index) => (
-            <Card
+            <ServiceCard
               key={index}
-              data-starfield-content
-              className={`bg-gray-800 border-gray-700 relative overflow-hidden ${
+              className={`bg-gray-800 border-gray-700 overflow-hidden ${
                 service.backgroundImage ? "min-h-[400px]" : ""
-              } ${index === 0 ? styles.serviceCard : ""}`}
-              onPointerMove={index === 0 ? aimCardLight : undefined}
+              }`}
             >
               {service.backgroundImage && (
                 <>
@@ -80,9 +69,7 @@ export default function AIServices() {
                   </div>
                   <div className={`relative ${index === 0 ? "z-20" : "z-10"}`}>
                     <CardHeader>
-                      <div className={`flex items-center justify-center mb-4 ${index === 0 ? styles.serviceIcon : "w-12 h-12 bg-pink-600 rounded-full text-white"}`}>
-                        <service.icon className={index === 0 ? "w-5 h-5" : "w-6 h-6"} />
-                      </div>
+                      <ServiceCardIcon icon={service.icon} className={index === 0 ? "mb-4" : "mb-6"} />
                       <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -94,9 +81,7 @@ export default function AIServices() {
               {!service.backgroundImage && (
                 <>
                   <CardHeader>
-                    <div className="w-12 h-12 bg-pink-600 rounded-full flex items-center justify-center mb-4">
-                      <service.icon className="w-6 h-6 text-white" />
-                    </div>
+                    <ServiceCardIcon icon={service.icon} className="mb-6" />
                     <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -104,7 +89,7 @@ export default function AIServices() {
                   </CardContent>
                 </>
               )}
-            </Card>
+            </ServiceCard>
           ))}
         </div>
       </div>

@@ -1,11 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import Image from "next/image"
 import Starfield from "./starfield"
+import { ServiceCard } from "./service-card"
 
 const consultingServices = [
   {
@@ -92,7 +93,7 @@ export default function ITConsulting() {
           <CarouselContent>
             {consultingServices.map((service, index) => (
               <CarouselItem key={index}>
-                <Card data-starfield-content className="bg-gray-800/90 border-gray-700 overflow-hidden h-[70vh] flex flex-col">
+                <ServiceCard className="bg-gray-800/90 border-gray-700 overflow-hidden h-[70vh] flex flex-col">
                   <div className="p-8 flex-grow overflow-auto">
                     <div className="flex flex-col lg:flex-row gap-8 h-full">
                       <div className="flex-1">
@@ -131,7 +132,7 @@ export default function ITConsulting() {
                       )}
                     </div>
                   </div>
-                </Card>
+                </ServiceCard>
               </CarouselItem>
             ))}
           </CarouselContent>

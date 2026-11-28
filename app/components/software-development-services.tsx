@@ -1,7 +1,8 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Code, Smartphone, Building2, Palette, GitMerge } from "lucide-react"
 import Image from "next/image"
 import Starfield from "./starfield"
+import { ServiceCard, ServiceCardIcon } from "./service-card"
 
 const services = [
   {
@@ -54,7 +55,7 @@ export default function SoftwareDevelopmentServices() {
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Our Software Development Services</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => (
-            <Card key={index} data-starfield-content className="bg-gray-800 border-gray-700 relative overflow-hidden">
+            <ServiceCard key={index} className="bg-gray-800 border-gray-700 overflow-hidden">
               {service.backgroundImage ? (
                 <>
                   <div className="absolute inset-0 z-0">
@@ -80,9 +81,7 @@ export default function SoftwareDevelopmentServices() {
                   </div>
                   <div className="relative z-20">
                     <CardHeader>
-                      <div className="w-12 h-12 bg-pink-600 rounded-full flex items-center justify-center mb-4">
-                        <service.icon className="w-6 h-6 text-white" />
-                      </div>
+                      <ServiceCardIcon icon={service.icon} className="mb-6" />
                       <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -93,9 +92,7 @@ export default function SoftwareDevelopmentServices() {
               ) : (
                 <>
                   <CardHeader>
-                    <div className="w-12 h-12 bg-pink-600 rounded-full flex items-center justify-center mb-4">
-                      <service.icon className="w-6 h-6 text-white" />
-                    </div>
+                    <ServiceCardIcon icon={service.icon} className="mb-6" />
                     <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -103,7 +100,7 @@ export default function SoftwareDevelopmentServices() {
                   </CardContent>
                 </>
               )}
-            </Card>
+            </ServiceCard>
           ))}
         </div>
       </div>
