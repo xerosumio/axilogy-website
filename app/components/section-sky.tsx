@@ -10,17 +10,21 @@ export default function SectionSky({
   blend = !hero,
   image = hero ? { src: heroImage, priority: true, quality: 100 } : { src: sectionImage, priority: true },
   shadeClassName = hero ? "bg-black/30" : "bg-black/50",
-  scrollParallax = false,
+  openingTransition = false,
 }: {
   hero?: boolean
   blend?: boolean
   image?: Pick<ImageProps, "src" | "priority" | "quality">
   shadeClassName?: string
-  scrollParallax?: boolean
+  openingTransition?: boolean
 }) {
+  const transition = openingTransition
+    ? (hero ? styles.openingOutgoingBackdrop : styles.openingIncomingBackdrop)
+    : blend ? styles.incomingBackdrop : ""
+
   return (
     <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-      <div className={`${styles.backdrop}${blend ? ` ${styles.incomingBackdrop}` : ""}`}>
+      <div className={`${styles.backdrop} ${transition}`}>
         <div className={`absolute inset-0 z-10 ${shadeClassName}`} />
         <Image
           {...image}
@@ -30,7 +34,7 @@ export default function SectionSky({
           className={hero ? "object-cover opacity-70 mix-blend-overlay" : "object-cover"}
         />
       </div>
-      <Starfield hero={hero} scrollParallax={scrollParallax} entryGlow={blend} />
+      <Starfield hero={hero} scrollParallax={openingTransition} entryGlow={blend && !openingTransition} />
     </div>
   )
 }

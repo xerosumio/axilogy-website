@@ -123,13 +123,13 @@ export default function HeroCarousel() {
   };
 
   return (
-    <section className="relative min-h-screen bg-black flex items-center">
+    <section className="relative min-h-screen flex items-center">
       <style jsx>{`
         ${rotateUpKeyframes}
         ${rotateUpStyles}
         ${slideInKeyframes}
       `}</style>
-      <SectionSky hero scrollParallax />
+      <SectionSky hero openingTransition />
 
       <div className="relative z-20 container mx-auto px-4 pt-32">
         <Carousel

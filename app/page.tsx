@@ -14,8 +14,10 @@ export default function Home() {
   return (
     <main className={`min-h-screen bg-purple-950 ${skyStyles.scope}`}>
       <Navbar home />
-      <HeroCarousel />
-      <AIServices />
+      <div className={skyStyles.opening}>
+        <HeroCarousel />
+        <AIServices />
+      </div>
       <SoftwareDevelopmentServices />
       <CaseStudies />
       <ITConsulting />

@@ -16,6 +16,9 @@ export default function Starfield({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rippleRef = useRef<HTMLSpanElement>(null);
   const entryGlowRef = useRef<HTMLSpanElement>(null);
+  const bridgesOpening = hero && scrollParallax;
+  const canvasHeightClass = bridgesOpening ? styles.openingOutgoingStars : "h-full";
+  const canvasFadeClass = scrollParallax && !hero ? styles.openingIncomingStars : "";
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -38,6 +41,7 @@ export default function Starfield({
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, strength: 0, inside: false };
     let width = 0;
     let height = 0;
+    let sectionHeight = 0;
     let count = 0;
     let onScreen = false;
     let frame: number | undefined;
@@ -90,7 +94,7 @@ export default function Starfield({
         }
       }
 
-      return scrollParallax ? transitionProgress * (compact ? 16 : 64) : 0;
+      return scrollParallax ? transitionProgress * (compact ? 8 : 64) : 0;
     }
 
     function draw(ctx: CanvasRenderingContext2D, time: number) {
@@ -131,6 +135,7 @@ export default function Starfield({
           starY += dy * push;
         }
 
+        if (bridgesOpening && starY >= sectionHeight && depth < 0.68) continue;
         ctx.globalAlpha = Math.min(0.96, 0.14 + depth * 0.48 + Math.sin(time * 1.7 + phase) * 0.1 + influence * 0.35);
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -201,6 +206,7 @@ export default function Starfield({
       lastScrollY = undefined;
       width = canvas!.clientWidth;
       height = canvas!.clientHeight;
+      sectionHeight = bridgesOpening ? surface!.clientHeight : height;
       syncAnimation();
     }
 
@@ -231,7 +237,7 @@ export default function Starfield({
       syncAnimation();
     }, { threshold: minimumVisibleRatio });
     resizeObserver.observe(surface);
-    visibilityObserver.observe(surface);
+    visibilityObserver.observe(bridgesOpening ? canvas : surface);
     resize();
     surface.addEventListener("pointermove", movePointer, { passive: true });
     surface.addEventListener("pointerleave", leavePointer);
@@ -252,7 +258,7 @@ export default function Starfield({
       reducedMotion.removeEventListener("change", syncAnimation);
       finePointer.removeEventListener("change", changePointerMode);
     };
-  }, [hero, scrollParallax, entryGlow]);
+  }, [hero, scrollParallax, entryGlow, bridgesOpening]);
 
   return (
     <>
@@ -262,7 +268,7 @@ export default function Starfield({
         width={0}
         height={0}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        className={`pointer-events-none absolute inset-0 z-10 w-full ${canvasHeightClass} ${canvasFadeClass}`}
       />
       <span className={styles.rippleLayer} aria-hidden="true">
         <span ref={rippleRef} className={styles.ripple} />

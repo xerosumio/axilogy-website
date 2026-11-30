@@ -1,0 +1,96 @@
+.details {
+  position: relative;
+  isolation: isolate;
+  background-color: #100f10;
+}
+
+.details::after {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: clamp(48px, 12vh, 126px);
+  background: linear-gradient(to bottom, transparent, #111827);
+  pointer-events: none;
+  content: "";
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.entry {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+}
+
+.viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.texture {
+  --texture-focus: 50%;
+  --highlight-opacity: 0.85;
+  position: absolute;
+  top: 50%;
+  left: var(--texture-focus);
+  /* Match the 2079 × 980 source so the light follows its diagonal grooves. */
+  width: max(100%, 212.15vh);
+  width: max(100%, 212.15svh);
+  aspect-ratio: 2079 / 980;
+  transform: translate(calc(-1 * var(--texture-focus)), -50%);
+}
+
+.shade,
+.highlight {
+  position: absolute;
+  inset: 0;
+}
+
+.shade {
+  background: rgb(0 0 0 / 48%);
+}
+
+.highlight {
+  background: linear-gradient(
+    45deg,
+    transparent 19.55%, rgb(255 58 34 / 40%) 20.2%, transparent 20.85%,
+    transparent 24.35%, rgb(255 58 34 / 42%) 25%, transparent 25.65%,
+    transparent 73.85%, rgb(255 58 34 / 42%) 74.5%, transparent 75.15%,
+    transparent 78.45%, rgb(255 58 34 / 40%) 79.1%, transparent 79.75%
+  );
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(135deg, transparent 30%, #000 50%, transparent 70%);
+  mask-size: 150% 150%;
+  opacity: 0;
+}
+
+.highlightActive {
+  animation: trace-red-grooves 1100ms ease-out;
+}
+
+@keyframes trace-red-grooves {
+  0% { opacity: 0; mask-position: 100% 100%; }
+  32%, 56% { opacity: var(--highlight-opacity); }
+  100% { opacity: 0; mask-position: 0% 0%; }
+}
+
+@media (max-width: 767px) {
+  .texture {
+    --texture-focus: 82%;
+    --highlight-opacity: 0.36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlightActive {
+    animation: none;
+  }
+}

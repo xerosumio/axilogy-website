@@ -22,10 +22,10 @@ import { useRouter } from "next/navigation";
 import { flashControl } from "../components/pilot-feedback";
 import styles from "../components/pilot-interactions.module.css";
 import SectionSky from "../components/section-sky";
-import skyStyles from "../components/starfield.module.css";
+import CarbonBackdrop from "./carbon-backdrop";
+import backgroundStyles from "./product-background.module.css";
 
 const setupImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gr27tj1DZWVH2rZvsrSMEo5kQfXFKf.png";
-const carbonFiberImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QGHcWGjNR7LqcUVtu2MrF2fjDW7UVm.png";
 
 export default function CubyProductPage() {
   const router = useRouter();
@@ -42,7 +42,7 @@ export default function CubyProductPage() {
   };
 
   return (
-    <main className={`bg-gray-900 min-h-screen ${skyStyles.scope}`}>
+    <main className="bg-gray-900 min-h-screen">
       {/* Hero Section */}
       <section
         className="relative min-h-screen flex items-center justify-center overflow-x-clip"
@@ -96,178 +96,178 @@ export default function CubyProductPage() {
         </div>
       </section>
 
-      {/* Key Features Section */}
-      <section
-        id="key-features"
-        className="py-24 relative overflow-x-clip min-h-screen flex items-center"
-      >
-        <SectionSky image={{ src: carbonFiberImage, priority: true }} />
-        <div className="container mx-auto px-4 relative z-20">
-          <h2 className="text-4xl font-bold text-white mb-12 text-center">
-            Key Features
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                title: "Decentralized AI",
-                description:
-                  "Runs on a compact mini-PC, allowing complete control over AI operations and data security.",
-                icon: Server,
-              },
-              {
-                title: "Text Generation",
-                description:
-                  "Create high-quality content, such as articles, marketing copy, and creative writing.",
-                icon: FileText,
-              },
-              {
-                title: "Data Analysis",
-                description:
-                  "Analyze and extract key information from documents, improving efficiency and accuracy.",
-                icon: Zap,
-              },
-              {
-                title: "Image Generation",
-                description:
-                  "Create simple images and visuals to support content marketing and design needs.",
-                icon: ImageIcon,
-              },
-              {
-                title: "Easy-to-Use",
-                description:
-                  "Designed to be user-friendly and easy to integrate into existing business workflows.",
-                icon: Zap,
-              },
-              {
-                title: "Scalable and Customizable",
-                description:
-                  "Easily scaled to meet evolving needs and customized to specific requirements.",
-                icon: Zap,
-              },
-            ].map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Card className="bg-gray-800/80 border-gray-700">
-                  <CardHeader>
-                    <feature.icon className="h-8 w-8 text-pink-500 mb-4" />
-                    <CardTitle className="text-xl font-semibold text-white">
-                      {feature.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-gray-400">
-                      {feature.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+      <div className={backgroundStyles.details}>
+        <CarbonBackdrop />
+        {/* Key Features Section */}
+        <section
+          id="key-features"
+          className="py-24 relative overflow-x-clip min-h-screen flex items-center"
+        >
+          <div className="container mx-auto px-4 relative z-20">
+            <h2 className="text-4xl font-bold text-white mb-12 text-center">
+              Key Features
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[
+                {
+                  title: "Decentralized AI",
+                  description:
+                    "Runs on a compact mini-PC, allowing complete control over AI operations and data security.",
+                  icon: Server,
+                },
+                {
+                  title: "Text Generation",
+                  description:
+                    "Create high-quality content, such as articles, marketing copy, and creative writing.",
+                  icon: FileText,
+                },
+                {
+                  title: "Data Analysis",
+                  description:
+                    "Analyze and extract key information from documents, improving efficiency and accuracy.",
+                  icon: Zap,
+                },
+                {
+                  title: "Image Generation",
+                  description:
+                    "Create simple images and visuals to support content marketing and design needs.",
+                  icon: ImageIcon,
+                },
+                {
+                  title: "Easy-to-Use",
+                  description:
+                    "Designed to be user-friendly and easy to integrate into existing business workflows.",
+                  icon: Zap,
+                },
+                {
+                  title: "Scalable and Customizable",
+                  description:
+                    "Easily scaled to meet evolving needs and customized to specific requirements.",
+                  icon: Zap,
+                },
+              ].map((feature, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <Card className="bg-gray-800/80 border-gray-700">
+                    <CardHeader>
+                      <feature.icon className="h-8 w-8 text-pink-500 mb-4" />
+                      <CardTitle className="text-xl font-semibold text-white">
+                        {feature.title}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <CardDescription className="text-gray-400">
+                        {feature.description}
+                      </CardDescription>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Benefits Section */}
-      <section
-        className="py-24 relative overflow-x-clip bg-gray-800 min-h-screen flex items-center"
-      >
-        <SectionSky image={{ src: carbonFiberImage, priority: true }} />
-        <div className="container mx-auto px-4 relative z-20">
-          <h2 className="text-4xl font-bold text-white mb-12 text-center">
-            Benefits
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                title: "Enhanced Productivity",
-                description:
-                  "Automate tasks, streamline workflows, and increase efficiency.",
-                icon: Zap,
-              },
-              {
-                title: "Increased Creativity",
-                description:
-                  "Unlock new creative possibilities with AI-powered content generation.",
-                icon: ImageIcon,
-              },
-              {
-                title: "Improved Data Security",
-                description:
-                  "Protect sensitive data and maintain full control over your information.",
-                icon: Shield,
-              },
-              {
-                title: "Offline Capability",
-                description:
-                  "Operate completely offline without internet dependency, ensuring maximum data privacy and security.",
-                icon: Shield,
-              },
-              {
-                title: "Cost-Effectiveness",
-                description:
-                  "Eliminate the need for expensive cloud subscriptions and reduce operational expenses.",
-                icon: DollarSign,
-              },
-              {
-                title: "Competitive Advantage",
-                description:
-                  "Gain a competitive edge by leveraging the power of AI within your own infrastructure.",
-                icon: Zap,
-              },
-            ].map((benefit, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Card className="bg-gray-900/80 border-gray-700">
-                  <CardHeader>
-                    <benefit.icon className="h-8 w-8 text-pink-500 mb-4" />
-                    <CardTitle className="text-xl font-semibold text-white">
-                      {benefit.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-gray-400">
-                      {benefit.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+        {/* Benefits Section */}
+        <section
+          className="py-24 relative overflow-x-clip min-h-screen flex items-center"
+        >
+          <div className="container mx-auto px-4 relative z-20">
+            <h2 className="text-4xl font-bold text-white mb-12 text-center">
+              Benefits
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[
+                {
+                  title: "Enhanced Productivity",
+                  description:
+                    "Automate tasks, streamline workflows, and increase efficiency.",
+                  icon: Zap,
+                },
+                {
+                  title: "Increased Creativity",
+                  description:
+                    "Unlock new creative possibilities with AI-powered content generation.",
+                  icon: ImageIcon,
+                },
+                {
+                  title: "Improved Data Security",
+                  description:
+                    "Protect sensitive data and maintain full control over your information.",
+                  icon: Shield,
+                },
+                {
+                  title: "Offline Capability",
+                  description:
+                    "Operate completely offline without internet dependency, ensuring maximum data privacy and security.",
+                  icon: Shield,
+                },
+                {
+                  title: "Cost-Effectiveness",
+                  description:
+                    "Eliminate the need for expensive cloud subscriptions and reduce operational expenses.",
+                  icon: DollarSign,
+                },
+                {
+                  title: "Competitive Advantage",
+                  description:
+                    "Gain a competitive edge by leveraging the power of AI within your own infrastructure.",
+                  icon: Zap,
+                },
+              ].map((benefit, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <Card className="bg-gray-900/80 border-gray-700">
+                    <CardHeader>
+                      <benefit.icon className="h-8 w-8 text-pink-500 mb-4" />
+                      <CardTitle className="text-xl font-semibold text-white">
+                        {benefit.title}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <CardDescription className="text-gray-400">
+                        {benefit.description}
+                      </CardDescription>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Call to Action Section */}
-      <section
-        className="py-24 relative overflow-x-clip min-h-screen flex items-center"
-      >
-        <SectionSky image={{ src: carbonFiberImage, priority: true }} />
-        <div className="container mx-auto px-4 text-center relative z-20">
-          <h2 className="text-4xl font-bold text-white mb-6">
-            Ready to Empower Your Business with AI?
-          </h2>
-          <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
-            CubyAI empowers businesses to harness the power of AI while
-            maintaining data security and control. It's a valuable tool for
-            companies looking to enhance their operations, improve efficiency,
-            and unlock new opportunities in the age of AI.
-          </p>
-          <Button
-            size="lg"
-            className={`btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
-            onClickCapture={flashControl}
-            onClick={handleContactClick}
-          >
-            Contact Us for More Information
-          </Button>
-        </div>
-      </section>
+        {/* Call to Action Section */}
+        <section
+          className="py-24 relative overflow-x-clip min-h-screen flex items-center"
+        >
+          <div className="container mx-auto px-4 text-center relative z-20">
+            <h2 className="text-4xl font-bold text-white mb-6">
+              Ready to Empower Your Business with AI?
+            </h2>
+            <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
+              CubyAI empowers businesses to harness the power of AI while
+              maintaining data security and control. It's a valuable tool for
+              companies looking to enhance their operations, improve efficiency,
+              and unlock new opportunities in the age of AI.
+            </p>
+            <Button
+              size="lg"
+              className={`btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
+              onClickCapture={flashControl}
+              onClick={handleContactClick}
+            >
+              Contact Us for More Information
+            </Button>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -2,6 +2,11 @@
   --sky-blend-height: clamp(88px, 18vh, 172px);
 }
 
+.opening {
+  --opening-fade: clamp(82px, 13vh, 125px);
+  background: #070b17;
+}
+
 .backdrop {
   position: absolute;
   inset: 0;
@@ -12,6 +17,29 @@
   top: calc(-1 * var(--sky-blend-height));
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--sky-blend-height));
   mask-image: linear-gradient(to bottom, transparent, #000 var(--sky-blend-height));
+}
+
+.openingOutgoingBackdrop {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--opening-fade)), transparent);
+}
+
+.openingIncomingBackdrop {
+  top: calc(-1 * var(--opening-fade));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 36%) var(--opening-fade),
+    #000 calc(2 * var(--opening-fade))
+  );
+}
+
+.openingOutgoingStars {
+  height: calc(100% + var(--opening-fade));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.8 * var(--opening-fade)), transparent);
+}
+
+.openingIncomingStars {
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--opening-fade));
 }
 
 .footer {
@@ -44,6 +72,10 @@
 @media (max-width: 767px) {
   .scope {
     --sky-blend-height: clamp(52px, 12vh, 92px);
+  }
+
+  .opening {
+    --opening-fade: clamp(42px, 7vh, 64px);
   }
 }
 
