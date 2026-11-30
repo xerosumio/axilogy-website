@@ -1,6 +1,8 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,14 +23,18 @@ import {
 import { useRouter } from "next/navigation";
 import { flashControl } from "../components/pilot-feedback";
 import styles from "../components/pilot-interactions.module.css";
-import SectionSky from "../components/section-sky";
-import CarbonBackdrop from "./carbon-backdrop";
 import backgroundStyles from "./product-background.module.css";
 
 const setupImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gr27tj1DZWVH2rZvsrSMEo5kQfXFKf.png";
 
 export default function CubyProductPage() {
   const router = useRouter();
+  const featureSeam = useRef<HTMLDivElement>(null);
+  const hasReachedFeatures = useInView(featureSeam, {
+    once: true,
+    amount: 0.65,
+    margin: "-80px 0px -90px 0px",
+  });
 
   const handleContactClick = () => {
     router.push("/contact");
@@ -42,67 +48,70 @@ export default function CubyProductPage() {
   };
 
   return (
-    <main className="bg-gray-900 min-h-screen">
+    <main className={`min-h-screen ${backgroundStyles.page}`}>
       {/* Hero Section */}
-      <section
-        className="relative min-h-screen flex items-center justify-center overflow-x-clip"
-      >
-        <SectionSky
-          blend={false}
-          image={{ src: setupImage, priority: true, quality: 100 }}
-          shadeClassName="bg-black/40 backdrop-blur-sm"
-        />
-        <div className="container mx-auto px-4 relative z-20">
-          <div className="max-w-3xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
+      <section className={backgroundStyles.hero} aria-labelledby="cuby-title">
+        <motion.div
+          className={backgroundStyles.intro}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
+          <h1 id="cuby-title">
+            CUBY<span>AI</span>
+          </h1>
+          <p>
+            A powerful, in-house AI solution developed by Naton Lab,
+            leveraging the open-source generative AI model, Experience the
+            future of decentralized AI computing.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              size="lg"
+              className={`${backgroundStyles.learn} ${styles.pressable}`}
+              onClickCapture={flashControl}
+              onClick={() => {
+                const featuresSection =
+                  document.getElementById("key-features");
+                if (featuresSection) {
+                  featuresSection.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
             >
-              <h1 className="text-6xl md:text-8xl font-bold text-white mb-6">
-                CUBY<span className="text-pink-500">AI</span>
-              </h1>
-              <p className="text-xl md:text-2xl text-white/80 mb-8">
-                A powerful, in-house AI solution developed by Naton Lab,
-                leveraging the open-source generative AI model, Experience the
-                future of decentralized AI computing.
-              </p>
-              <div className="flex gap-4">
-                <Button
-                  size="lg"
-                  className={`bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
-                  onClickCapture={flashControl}
-                  onClick={() => {
-                    const featuresSection =
-                      document.getElementById("key-features");
-                    if (featuresSection) {
-                      featuresSection.scrollIntoView({ behavior: "smooth" });
-                    }
-                  }}
-                >
-                  Learn More <ChevronRight className="ml-2 h-5 w-5" />
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  className={`bg-white hover:bg-gray-100 text-pink-600 font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
-                  onClickCapture={flashControl}
-                >
-                  <Link href="/pricing">View Pricing</Link>
-                </Button>
-              </div>
-            </motion.div>
+              Learn More <ChevronRight className="ml-2 h-5 w-5" />
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              className={`bg-white hover:bg-gray-100 text-pink-600 font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
+              onClickCapture={flashControl}
+            >
+              <Link href="/pricing">View Pricing</Link>
+            </Button>
           </div>
+        </motion.div>
+        <div className={backgroundStyles.photo}>
+          <Image
+            src={setupImage}
+            alt="CUBY AI Mini PC Setup"
+            fill
+            sizes="(max-width: 840px) 100vw, 66vw"
+            priority
+          />
         </div>
       </section>
 
       <div className={backgroundStyles.details}>
-        <CarbonBackdrop />
         {/* Key Features Section */}
         <section
           id="key-features"
-          className="py-24 relative overflow-x-clip min-h-screen flex items-center"
+          className={`py-24 relative overflow-x-clip min-h-screen flex items-center ${backgroundStyles.features}`}
         >
+          <div ref={featureSeam} className={backgroundStyles.seam} aria-hidden="true">
+            <div className={backgroundStyles.trace}>
+              <div className={`${backgroundStyles.light}${hasReachedFeatures ? ` ${backgroundStyles.sweep}` : ""}`} />
+            </div>
+          </div>
           <div className="container mx-auto px-4 relative z-20">
             <h2 className="text-4xl font-bold text-white mb-12 text-center">
               Key Features
