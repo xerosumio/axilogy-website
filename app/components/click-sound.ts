@@ -11,17 +11,17 @@ export function playClickSound(level = 0.078) {
     const context = audioContext
     const play = () => {
       const start = context.currentTime
-      if (context.state !== "running" || start - lastClick < 0.08) return
+      if (context.state !== "running" || start - lastClick < 0.05) return
       lastClick = start
 
       const tone = context.createOscillator()
       const volume = context.createGain()
       tone.type = "triangle"
       tone.frequency.setValueAtTime(840, start)
-      tone.frequency.exponentialRampToValueAtTime(510, start + 0.065)
+      tone.frequency.exponentialRampToValueAtTime(510, start + 0.046)
       volume.gain.setValueAtTime(0.0001, start)
       volume.gain.exponentialRampToValueAtTime(level, start + 0.006)
-      volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.092)
+      volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.058)
       tone.connect(volume)
       volume.connect(context.destination)
       tone.onended = () => {
@@ -29,7 +29,7 @@ export function playClickSound(level = 0.078) {
         volume.disconnect()
       }
       tone.start(start)
-      tone.stop(start + 0.096)
+      tone.stop(start + 0.062)
     }
 
     if (context.state === "running") play()

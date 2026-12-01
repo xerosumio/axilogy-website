@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cursorActionTargets, isOverSelectableText, nativeControlTargets } from "./cursor-target";
 import styles from "./star-cursor.module.css";
-
-const actions = 'a[href], button, [role="button"], [role="link"], [role="menuitem"], [role="tab"]';
-const nativeControls = 'input, textarea, select, [contenteditable], [disabled], [aria-disabled="true"]';
-const readableText = "p, h1, h2, h3, h4, h5, h6, label";
 
 export default function StarCursor() {
   const markerRef = useRef<HTMLDivElement>(null);
@@ -19,6 +16,7 @@ export default function StarCursor() {
       "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)",
     );
 
+    const textRange = document.createRange();
     let releaseTimer: number | undefined;
 
     const clearPress = () => {
@@ -45,21 +43,25 @@ export default function StarCursor() {
         return;
       }
 
-      const action = target.closest(actions);
-      if (target.closest(nativeControls) || (!action && target.closest(readableText))) {
+      const action = target.closest(cursorActionTargets) && !target.closest("[data-cursor-neutral]");
+      if (target.closest(nativeControlTargets)) {
         hide();
         return;
       }
 
       marker.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-      const mode = action ? "action" : "aim";
-      if (scope.dataset.starCursor !== mode) scope.dataset.starCursor = mode;
+      const overText = !action && isOverSelectableText(target, event.clientX, event.clientY, textRange);
+      const mode = action ? "action" : overText ? "text" : "aim";
+      if (scope.dataset.starCursor !== mode) {
+        if (mode === "text") clearPress();
+        scope.dataset.starCursor = mode;
+      }
     };
 
     const press = (event: PointerEvent) => {
       if (event.button !== 0) return;
       move(event);
-      if (!scope.dataset.starCursor) return;
+      if (!scope.dataset.starCursor || scope.dataset.starCursor === "text") return;
       clearPress();
       marker.dataset.pressed = "";
     };
@@ -87,6 +89,7 @@ export default function StarCursor() {
   return (
     <div ref={markerRef} className={styles.marker} aria-hidden="true">
       <span className={styles.glyph} />
+      <span className={styles.textGlyph} />
     </div>
   );
 }

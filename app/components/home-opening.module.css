@@ -1,0 +1,89 @@
+button.action {
+  position: relative;
+  max-width: 100%;
+  border-radius: 8px;
+  white-space: normal;
+}
+
+.action.mainAction {
+  --cut: 10px;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+  color: #fff;
+}
+
+.mainAction::before,
+.mainAction::after {
+  position: absolute;
+  z-index: -2;
+  inset: -1px;
+  border-radius: 7px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  background: #d16d9a;
+  content: "";
+  pointer-events: none;
+}
+
+.mainAction::after {
+  z-index: -1;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(112deg, #ad2a65, #a33469);
+}
+
+.mainAction:hover::before { background: #ef9dbe; }
+.mainAction:hover::after { background: linear-gradient(112deg, #bd3674, #b63d73); }
+
+.action.mainAction:active { border-color: transparent; }
+
+.buttonLight {
+  position: absolute;
+  inset: -1px -1px auto auto;
+  width: 51px;
+  height: 24px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, calc(100% - 2px) 100%, calc(100% - 2px) calc(var(--cut) + 1px), calc(100% - var(--cut) - 1px) 2px, 0 2px);
+  background: linear-gradient(90deg, transparent 1%, #a6d0ff 48%, #e5f5ff 60%, transparent 99%) -35px 0 / 36px 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mainAction:active .buttonLight { animation: passCorner 230ms ease-out both; }
+
+@keyframes passCorner {
+  0% { background-position-x: 0; opacity: .8; }
+  55% { opacity: 1; }
+  100% { background-position-x: calc(100% + 11px); opacity: .45; }
+}
+
+.action.secondaryAction,
+.topContact {
+  border: 1px solid #819bbb9e;
+  border-radius: 8px;
+  background: #111b3280;
+  color: #e9f1ff;
+}
+
+.action.secondaryAction:hover,
+.topContact:hover {
+  border-color: #b0ddff;
+  background: #263750b5;
+  color: #fff;
+}
+
+.action.textAction {
+  border-color: transparent;
+  background: transparent;
+  color: #d5e3f8;
+}
+.action.textAction:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .changingWord span,
+  .action { animation: none !important; }
+  .mainAction:active .buttonLight {
+    animation: none;
+    background-position-x: 100%;
+    opacity: .75;
+  }
+}

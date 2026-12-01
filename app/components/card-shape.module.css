@@ -1,0 +1,24 @@
+.frame {
+  --card-cut: 16px;
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--card-cut)) 0,
+    100% var(--card-cut),
+    100% 100%,
+    0 100%
+  );
+}
+
+.frame::before {
+  position: absolute;
+  z-index: 11;
+  top: -1px;
+  right: -1px;
+  width: var(--card-cut);
+  height: var(--card-cut);
+  background: #8fa8d3;
+  clip-path: polygon(0 0, 100% 100%, calc(100% - 1px) 100%, 0 1px);
+  pointer-events: none;
+  content: "";
+}

@@ -87,6 +87,9 @@ const Carousel = React.forwardRef<
 
     const handleKeyDown = React.useCallback(
       (event: React.KeyboardEvent<HTMLDivElement>) => {
+        // Dialogs can bubble key events through React while living outside this carousel.
+        if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
+
         if (event.key === "ArrowLeft") {
           event.preventDefault()
           scrollPrev()

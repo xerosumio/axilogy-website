@@ -1,12 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel"
 import { Button } from "@/components/ui/button"
 import { ChevronDown, FileText, ScanLine, Table2 } from "lucide-react"
-import Image from "next/image"
-import SectionSky from "./section-sky"
+import PhotoZoom from "./photo-zoom"
 import { ServiceCard } from "./service-card"
 import { flashControl } from "./pilot-feedback"
 import styles from "./pilot-interactions.module.css"
@@ -97,6 +96,9 @@ const caseStudies = [
   },
 ]
 
+const invoiceAnchor = "invoice-case-study"
+const invoiceIndex = caseStudies.findIndex((study) => study.invoiceWorkflow)
+
 const invoiceLayers = [
   { label: "Invoice", icon: FileText },
   { label: "OCR", icon: ScanLine },
@@ -107,14 +109,36 @@ export default function CaseStudies() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [api, setApi] = useState<CarouselApi>()
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
+  const invoiceButton = useRef<HTMLButtonElement>(null)
+
+  const prepareInvoiceLayers = useCallback((workflow: HTMLOListElement | null) => {
+    if (!workflow || !invoiceButton.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    const trigger = invoiceButton.current.getBoundingClientRect()
+    const sourceX = trigger.left + trigger.width / 2
+    const sourceY = trigger.bottom
+
+    workflow.querySelectorAll("li").forEach((layer) => {
+      const bounds = layer.getBoundingClientRect()
+      layer.style.setProperty("--layer-x", `${sourceX - bounds.left - bounds.width / 2}px`)
+      layer.style.setProperty("--layer-y", `${sourceY - bounds.top - bounds.height / 2}px`)
+    })
+    workflow.dataset.unfold = "true"
+  }, [])
 
   useEffect(() => {
     if (!api) return
     const select = () => setActiveIndex(api.selectedScrollSnap())
+    const selectInvoiceFromHash = () => {
+      if (window.location.hash === `#${invoiceAnchor}`) api.scrollTo(invoiceIndex, true)
+    }
     select()
     api.on("select", select)
     api.on("reInit", select)
+    selectInvoiceFromHash()
+    window.addEventListener("hashchange", selectInvoiceFromHash)
     return () => {
+      window.removeEventListener("hashchange", selectInvoiceFromHash)
       api.off("select", select)
       api.off("reInit", select)
     }
@@ -122,7 +146,7 @@ export default function CaseStudies() {
 
   return (
     <section id="case-studies" className="py-24 relative min-h-screen flex items-center">
-      <SectionSky />
+      <span id={invoiceAnchor} className="absolute top-0" aria-hidden="true" />
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Case Studies</h2>
         <Carousel className="w-full max-w-6xl mx-auto" aria-label="Case studies" setApi={setApi}>
@@ -133,7 +157,7 @@ export default function CaseStudies() {
               const imageId = `case-study-${index}-image`
 
               return (
-                <CarouselItem key={index}>
+                <CarouselItem key={index} aria-hidden={activeIndex !== index}>
                   <ServiceCard className="overflow-hidden h-[70vh] flex flex-col">
                     <div className="flex-grow overflow-auto p-5 md:p-8">
                       <div className="flex flex-col lg:flex-row gap-8 h-full">
@@ -145,6 +169,7 @@ export default function CaseStudies() {
                             </CardDescription>
                           </CardHeader>
                           <Button
+                            ref={study.invoiceWorkflow ? invoiceButton : undefined}
                             type="button"
                             className={`${styles.control} ${styles.secondary} ${styles.disclosure}`}
                             aria-expanded={expanded}
@@ -158,9 +183,13 @@ export default function CaseStudies() {
                             {expanded ? "Hide details" : "View details"}
                             <ChevronDown aria-hidden="true" />
                           </Button>
-                          <CardContent className={`p-0 ${styles.caseDetails}`} id={detailsId} hidden={!expanded}>
-                            {study.invoiceWorkflow && (
-                              <ol className={styles.invoiceWorkflow} aria-label="Invoice extraction workflow">
+                          <CardContent
+                            className={`p-0 ${styles.caseDetails}${study.invoiceWorkflow ? ` ${styles.invoiceDetails}` : ""}`}
+                            id={detailsId}
+                            hidden={!expanded}
+                          >
+                            {study.invoiceWorkflow && expanded && (
+                              <ol ref={prepareInvoiceLayers} className={styles.invoiceWorkflow} aria-label="Invoice extraction workflow">
                                 {invoiceLayers.map(({ label, icon: Icon }) => (
                                   <li key={label}>
                                     <Icon size={20} aria-hidden="true" />
@@ -190,12 +219,14 @@ export default function CaseStudies() {
                             id={imageId}
                           >
                             <div className="sticky top-8">
-                              <Image
-                                src={study.image || "/placeholder.svg"}
+                              <PhotoZoom
+                                src={study.image}
                                 alt={`Case study visualization for ${study.title}`}
                                 width={800}
                                 height={600}
-                                className={`rounded-lg object-contain w-full h-auto ${study.invoiceWorkflow ? styles.invoiceImage : ""}`}
+                                className="object-contain w-full h-auto"
+                                triggerClassName="w-full"
+                                triggerTabIndex={activeIndex === index ? undefined : -1}
                               />
                             </div>
                           </div>

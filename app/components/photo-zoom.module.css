@@ -1,0 +1,53 @@
+.trigger,
+.close {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: inherit;
+}
+
+.trigger:focus-visible,
+.close:focus-visible {
+  outline: 2px solid #beebff;
+  outline-offset: -3px;
+}
+
+.dialog {
+  position: fixed;
+  z-index: 54;
+  top: 50%;
+  left: 50%;
+  width: min(620px, calc(100vw - 36px));
+  transform: translate(-50%, -50%);
+}
+
+.close,
+.close img {
+  width: 100%;
+}
+
+.close img {
+  display: block;
+  height: auto;
+  max-height: calc(100svh - 48px);
+  object-fit: contain;
+}
+
+.dialog[data-state="open"] { animation: photo-in 220ms cubic-bezier(.2,.76,.33,1) both; }
+.dialog[data-state="closed"] { animation: photo-out 155ms ease-in both; }
+
+@keyframes photo-in {
+  from { opacity: 0; scale: .88; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes photo-out {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: .94; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[data-state],
+  .scrim[data-state] { animation: none; }
+}

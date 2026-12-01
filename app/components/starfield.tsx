@@ -1,33 +1,42 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { playClickSound } from "./click-sound";
 import styles from "./starfield.module.css";
 
 const starColors = ["#e4f3ff", "#9edaff", "#edc9ff"];
 const minimumVisibleRatio = 0.01;
-const foreground = 'a, button, input, select, textarea, label, h1, h2, h3, h4, h5, h6, p, [contenteditable], [role="button"], [role="link"], [role="menuitem"], [data-starfield-content]';
+
+// Ease in when the seam enters the viewport and settle when it reaches the top.
+function smoothProgress(seamTop: number, viewportHeight: number) {
+  const progress = Math.max(0, Math.min(1, 1 - seamTop / Math.max(1, viewportHeight)));
+  return progress * progress * (3 - 2 * progress);
+}
 
 export default function Starfield({
   hero = false,
   scrollParallax = false,
   entryGlow = false,
-}: { hero?: boolean; scrollParallax?: boolean; entryGlow?: boolean }) {
+  continuous = false,
+}: { hero?: boolean; scrollParallax?: boolean; entryGlow?: boolean; continuous?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rippleRef = useRef<HTMLSpanElement>(null);
   const entryGlowRef = useRef<HTMLSpanElement>(null);
-  const bridgesOpening = hero && scrollParallax;
+  const bridgesOpening = hero && scrollParallax && !continuous;
   const canvasHeightClass = bridgesOpening ? styles.openingOutgoingStars : "h-full";
-  const canvasFadeClass = scrollParallax && !hero ? styles.openingIncomingStars : "";
+  const canvasFadeClass = scrollParallax && !hero && !continuous ? styles.openingIncomingStars : "";
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ripple = rippleRef.current;
     const glow = entryGlowRef.current;
-    const surface = canvas?.closest<HTMLElement>("section, footer");
+    const surface = canvas?.closest<HTMLElement>(continuous ? "[data-continuous-sky]" : "section, footer");
     const context = canvas?.getContext("2d");
-    if (!surface || !canvas || !context || !ripple) return;
+    if (!surface || !canvas || !context) return;
 
+    const viewport = continuous ? canvas : surface;
+    const openingDestination = continuous ? surface.querySelector("#ai-services") : null;
+    const ambient = continuous ? canvas.parentElement?.querySelector<HTMLElement>("[data-opening-nebula]") : null;
+    const chapters = continuous
+      ? Array.from(surface.children).filter(child => child.matches("section, footer")).slice(2)
+      : [];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
     const stars = Array.from({ length: hero ? 108 : 76 }, () => ({
@@ -47,31 +56,10 @@ export default function Starfield({
     let frame: number | undefined;
     let lastDraw: number | undefined;
     let elapsed = 0;
-    let rippleAnimation: Animation | undefined;
     let lastScrollY: number | undefined;
     let lastViewportHeight = 0;
     let transitionProgress = 0;
-
-    const showSkyRipple = (event: MouseEvent) => {
-      const target = event.target;
-      if (event.button !== 0 || event.detail === 0 || event.defaultPrevented ||
-          !(target instanceof Element) || target.closest(foreground)) return;
-
-      playClickSound(0.046);
-      if (reducedMotion.matches) return;
-
-      const bounds = surface.getBoundingClientRect();
-      ripple.style.left = `${event.clientX - bounds.left}px`;
-      ripple.style.top = `${event.clientY - bounds.top}px`;
-      rippleAnimation?.cancel();
-      rippleAnimation = ripple.animate?.(
-        [
-          { opacity: 0.52, transform: "translate(-50%, -50%) scale(0.47)" },
-          { opacity: 0, transform: "translate(-50%, -50%) scale(1.3)" },
-        ],
-        { duration: 235, easing: "cubic-bezier(.18,.55,.38,1)" },
-      );
-    };
+    let chapterGlint = 0;
 
     function updateScrollEffects() {
       if (!scrollParallax && !glow) return 0;
@@ -81,11 +69,21 @@ export default function Starfield({
       if (scrollY !== lastScrollY || innerHeight !== lastViewportHeight) {
         lastScrollY = scrollY;
         lastViewportHeight = innerHeight;
-        const bounds = surface!.getBoundingClientRect();
-        const seam = hero ? bounds.bottom : bounds.top;
-        const progress = Math.max(0, Math.min(1, 1 - seam / Math.max(1, innerHeight)));
-        // Ease into the shift at the bottom of the viewport and settle as the seam reaches the top.
-        transitionProgress = progress * progress * (3 - 2 * progress);
+        const bounds = (openingDestination ?? surface!).getBoundingClientRect();
+        const seam = hero && !openingDestination ? bounds.bottom : bounds.top;
+        transitionProgress = smoothProgress(seam, innerHeight);
+        if (ambient) {
+          const opacity = String(Math.round(1000 - 280 * transitionProgress) / 1000);
+          if (ambient.style.opacity !== opacity) ambient.style.opacity = opacity;
+        }
+
+        // Put the chapter cue on stars in the common layer instead of a section panel.
+        chapterGlint = 0;
+        for (const chapter of chapters) {
+          const progress = smoothProgress(chapter.getBoundingClientRect().top, innerHeight);
+          chapterGlint = Math.max(chapterGlint, 4 * progress * (1 - progress));
+        }
+        chapterGlint *= compact ? 0.065 : 0.16;
 
         if (glow) {
           const strength = 4 * transitionProgress * (1 - transitionProgress);
@@ -136,7 +134,8 @@ export default function Starfield({
         }
 
         if (bridgesOpening && starY >= sectionHeight && depth < 0.68) continue;
-        ctx.globalAlpha = Math.min(0.96, 0.14 + depth * 0.48 + Math.sin(time * 1.7 + phase) * 0.1 + influence * 0.35);
+        const glint = index % 6 === 0 ? chapterGlint * depth : 0;
+        ctx.globalAlpha = Math.min(0.96, 0.14 + depth * 0.48 + Math.sin(time * 1.7 + phase) * 0.1 + influence * 0.35 + glint);
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(starX, starY, 0.45 + depth * 1.18 + influence * 0.6, 0, Math.PI * 2);
@@ -145,7 +144,7 @@ export default function Starfield({
       ctx.globalAlpha = 1;
 
       const meteor = (time % 11 - 0.8) / 1.05;
-      if (hero && finePointer.matches && meteor > 0 && meteor < 1) {
+      if (hero && (!continuous || transitionProgress < 1) && finePointer.matches && meteor > 0 && meteor < 1) {
         const x = width * (0.67 + 0.25 * meteor);
         const y = height * (0.13 + 0.23 * meteor);
         const length = Math.min(124, width * 0.12) * Math.sin(meteor * Math.PI);
@@ -162,7 +161,7 @@ export default function Starfield({
     }
 
     function tick(now: number) {
-      const interval = 1000 / (finePointer.matches ? 30 : 20);
+      const interval = 1000 / (finePointer.matches && (!continuous || width >= 768) ? 30 : 20);
       if (lastDraw === undefined || now - lastDraw >= interval - 1) {
         if (lastDraw !== undefined) elapsed += Math.min(now - lastDraw, 100) / 1000;
         lastDraw = now;
@@ -174,7 +173,7 @@ export default function Starfield({
     function syncAnimation() {
       const shouldAnimate = onScreen && width > 0 && height > 0 && !document.hidden && !reducedMotion.matches;
       if (shouldAnimate) {
-        const desktop = finePointer.matches;
+        const desktop = finePointer.matches && (!continuous || width >= 768);
         const scale = Math.min(window.devicePixelRatio || 1, desktop ? 1.5 : 1, Math.sqrt(2_000_000 / (width * height)));
         const pixelWidth = Math.max(1, Math.floor(width * scale));
         const pixelHeight = Math.max(1, Math.floor(height * scale));
@@ -188,13 +187,13 @@ export default function Starfield({
         return;
       }
       if (frame !== undefined) window.cancelAnimationFrame(frame);
-      rippleAnimation?.cancel();
       frame = undefined;
       lastDraw = undefined;
       lastScrollY = undefined;
       pointer.inside = false;
       pointer.strength = 0;
       if (glow) glow.style.opacity = "0";
+      chapterGlint = 0;
       // Release full-size backing buffers for offscreen or disabled sections.
       if (canvas!.width > 0 || canvas!.height > 0) {
         canvas!.width = 0;
@@ -212,7 +211,7 @@ export default function Starfield({
 
     function movePointer(event: PointerEvent) {
       if (frame === undefined || !finePointer.matches || event.pointerType === "touch") return;
-      const bounds = surface!.getBoundingClientRect();
+      const bounds = viewport.getBoundingClientRect();
       pointer.targetX = event.clientX - bounds.left;
       pointer.targetY = event.clientY - bounds.top;
       if (!pointer.inside) {
@@ -236,29 +235,26 @@ export default function Starfield({
       onScreen = entry.intersectionRatio >= minimumVisibleRatio;
       syncAnimation();
     }, { threshold: minimumVisibleRatio });
-    resizeObserver.observe(surface);
-    visibilityObserver.observe(bridgesOpening ? canvas : surface);
+    resizeObserver.observe(viewport);
+    visibilityObserver.observe(bridgesOpening || continuous ? canvas : surface);
     resize();
     surface.addEventListener("pointermove", movePointer, { passive: true });
     surface.addEventListener("pointerleave", leavePointer);
-    surface.addEventListener("click", showSkyRipple);
     document.addEventListener("visibilitychange", syncAnimation);
     reducedMotion.addEventListener("change", syncAnimation);
     finePointer.addEventListener("change", changePointerMode);
 
     return () => {
       if (frame !== undefined) window.cancelAnimationFrame(frame);
-      rippleAnimation?.cancel();
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       surface.removeEventListener("pointermove", movePointer);
       surface.removeEventListener("pointerleave", leavePointer);
-      surface.removeEventListener("click", showSkyRipple);
       document.removeEventListener("visibilitychange", syncAnimation);
       reducedMotion.removeEventListener("change", syncAnimation);
       finePointer.removeEventListener("change", changePointerMode);
     };
-  }, [hero, scrollParallax, entryGlow, bridgesOpening]);
+  }, [hero, scrollParallax, entryGlow, bridgesOpening, continuous]);
 
   return (
     <>
@@ -270,9 +266,6 @@ export default function Starfield({
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-10 w-full ${canvasHeightClass} ${canvasFadeClass}`}
       />
-      <span className={styles.rippleLayer} aria-hidden="true">
-        <span ref={rippleRef} className={styles.ripple} />
-      </span>
     </>
   );
 }

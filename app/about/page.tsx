@@ -1,35 +1,19 @@
 "use client"
-import { motion, useScroll, useTransform } from "framer-motion"
-import SectionSky from "../components/section-sky"
-import skyStyles from "../components/starfield.module.css"
-
-const visionImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-dZa9aawTRb3zF9iEg8FgAfMng8BIrk.png"
-const nightSkyImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-M8KbRforV1gCy3zq5KBtX56fYtD3Fq.png"
+import theme from "../components/site-theme.module.css"
 
 export default function AboutPage() {
-  const { scrollYProgress } = useScroll()
-  const opacity = useTransform(scrollYProgress, [0, 0.5, 1], [1, 0.5, 0])
-
   return (
-    <main className={`bg-gray-900 ${skyStyles.scope}`}>
+    <main className="relative z-10">
       {/* Vision Section */}
-      <section
-        className="min-h-screen flex items-center relative overflow-x-clip"
-      >
-        <motion.div className="absolute inset-0 z-0" style={{ opacity }}>
-          <SectionSky blend={false} image={{ src: visionImage }} shadeClassName="bg-black/60" />
-        </motion.div>
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+      <section className={theme.aboutHero}>
+        <div className={theme.pageWidth}>
+          <div
             className="max-w-4xl"
           >
             <div className="space-y-6">
-              <h1 className="text-8xl font-bold">
+              <h1 className={theme.pageHeading}>
                 <span className="text-white">OUR </span>
-                <span className="text-pink-500">VISION</span>
+                <span className={theme.accent}>VISION</span>
               </h1>
               <p className="text-xl text-white/80 leading-relaxed">
                 We envision a future where technology seamlessly integrates with human life, driving innovation and
@@ -37,25 +21,18 @@ export default function AboutPage() {
                 delivering cutting-edge solutions that address real-world challenges.
               </p>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Values Section */}
-      <section
-        className="min-h-screen py-24 flex items-center relative overflow-x-clip"
-      >
-        <SectionSky image={{ src: nightSkyImage }} shadeClassName="bg-black/60" />
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto"
+      <section id="our-values" className={theme.pageWidth}>
+        <div>
+          <div
+            className={theme.values}
           >
-            <h2 className="text-4xl font-bold text-white mb-12">Our Values</h2>
-            <div className="grid gap-8">
+            <h2 className={`${theme.pageHeading} text-4xl`}>Our Values</h2>
+            <div className={theme.valuesGrid}>
               {[
                 {
                   title: "Innovation",
@@ -80,41 +57,30 @@ export default function AboutPage() {
                   description: "We prioritize our clients' needs and strive to deliver exceptional value.",
                 },
               ].map((value, index) => (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="bg-gray-800/80 p-6 rounded-lg"
+                  className={theme.panel}
                 >
-                  <h3 className="text-xl font-semibold text-pink-500 mb-2">{value.title}</h3>
+                  <h3 className="text-xl font-semibold mb-2">{value.title}</h3>
                   <p className="text-white/80">{value.description}</p>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Client Experience Section */}
-      <section
-        className="min-h-screen py-24 flex items-center relative overflow-x-clip"
-      >
-        <SectionSky image={{ src: nightSkyImage }} shadeClassName="bg-black/60" />
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
+      <section className={`${theme.pageWidth} ${theme.aboutClosing}`}>
+        <div>
+          <div
             className="max-w-6xl mx-auto text-center"
           >
-            <h2 className="text-6xl font-bold mb-8 leading-tight">
+            <h2 className="text-4xl md:text-6xl tracking-tight font-bold mb-8 leading-tight">
               <span className="text-white">Shape the way we work with our </span>
-              <span className="text-pink-500">clients</span>
+              <span className={theme.accent}>clients</span>
               <span className="text-white"> and delivering an outstanding user </span>
-              <span className="text-pink-500">experience</span>
+              <span className={theme.accent}>experience</span>
             </h2>
             <div className="max-w-3xl mx-auto space-y-4">
               <p className="text-2xl text-white/80">
@@ -122,7 +88,7 @@ export default function AboutPage() {
               </p>
               <p className="text-xl text-white/60">Empowering businesses with innovative technology solutions.</p>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

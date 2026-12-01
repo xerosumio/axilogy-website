@@ -74,6 +74,7 @@
 }
 
 .serviceCard {
+  composes: frame from "./card-shape.module.css";
   --light-x: 50%;
   --light-y: 20%;
   background-color: #111a2d;
@@ -110,17 +111,66 @@
   transition: color 150ms ease-out, border-color 150ms ease-out;
 }
 
-.serviceCard:focus-within { border-color: #b8defa; }
+.serviceCard img { border-radius: 0; }
 
-@media (hover: hover) and (pointer: fine) {
-  .serviceCard:hover { border-color: #92bada; }
-  .serviceCard:hover::after { opacity: 0.92; }
-  .serviceCard:hover .serviceIcon { border-color: #bce6ff; color: #e8f6ff; }
+.followSurface {
+  display: grid;
+  min-width: 0;
 }
 
-.invoiceImage {
-  border: 1px solid #4c6587;
-  border-radius: 8px;
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .followSurface > .serviceCard {
+    translate: var(--follow-x, 0px) var(--follow-y, 0px);
+    transition: translate 180ms cubic-bezier(.21,.8,.37,1), border-color 150ms ease-out;
+  }
+}
+
+.serviceCard:not(.cornerMotion):focus-within { border-color: #b8defa; }
+
+.serviceCard.cornerMotion::after {
+  z-index: 12;
+  inset: -1px -1px auto auto;
+  width: calc(var(--card-cut) + 12px);
+  height: calc(var(--card-cut) + 12px);
+  border: 0;
+  background: linear-gradient(135deg, #7fa8e7 15%, #f0faff 52%, #9cc9f2 80%);
+  background-size: 180% 180%;
+  background-position: 50% 50%;
+  clip-path: polygon(
+    0 0, 12px 0, 100% var(--card-cut), 100% 100%,
+    calc(100% - 2px) 100%, calc(100% - 2px) calc(var(--card-cut) + 1px), 11px 2px, 0 2px
+  );
+  mask: none;
+  opacity: var(--corner-opacity, 0);
+}
+
+.cornerMotion[data-corner-revealed]::after {
+  animation: trace-service-corner 420ms ease-out;
+}
+
+.cornerMotion:focus-within {
+  --corner-opacity: 1;
+  outline: none;
+}
+
+.cornerMotion:focus-within .serviceIcon {
+  border-color: #c4eaff;
+  color: #effaff;
+}
+
+@keyframes trace-service-corner {
+  from { background-position: 0% 0%; opacity: var(--corner-opacity, 0); }
+  35% { opacity: 1; }
+  to { background-position: 100% 100%; opacity: var(--corner-opacity, 0); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .serviceCard:not(.cornerMotion):hover { border-color: #92bada; }
+  .serviceCard:not(.cornerMotion):hover::after { opacity: 0.92; }
+  .serviceCard:not(.cornerMotion):hover .serviceIcon,
+  .cornerMotion:hover .serviceIcon,
+  .followSurface:hover .cornerMotion .serviceIcon { border-color: #bce6ff; color: #e8f6ff; }
+  .cornerMotion:hover, .followSurface:hover .cornerMotion { --corner-opacity: 1; }
 }
 
 .casePreview img {
@@ -144,7 +194,7 @@
   border-top: 1px solid #45628a;
 }
 
-.caseDetails:not([hidden]) { animation: reveal-details 170ms ease-out; }
+.caseDetails:not(.invoiceDetails):not([hidden]) { animation: reveal-details 170ms ease-out; }
 
 @keyframes reveal-details {
   from { opacity: 0; translate: 0 -5px; }
@@ -169,35 +219,36 @@
   border-radius: 6px;
   background: #1b2c47;
   color: #ddf1ff;
-  animation: unfold-invoice 260ms cubic-bezier(.2,.65,.34,1) both;
+}
+
+.invoiceWorkflow[data-unfold] li {
+  animation: unfold-invoice 320ms cubic-bezier(.2,.65,.34,1) var(--layer-delay, 0ms) both;
 }
 
 .invoiceWorkflow li:nth-child(2) {
-  --layer-start: -85%;
-  --layer-depth: -0.4rem;
+  --layer-delay: 55ms;
   margin-top: 0.4rem;
   border-color: #9b9dcd;
   background: #282b48;
-  animation-delay: 45ms;
 }
 
 .invoiceWorkflow li:nth-child(3) {
-  --layer-start: -170%;
-  --layer-depth: -0.8rem;
+  --layer-delay: 110ms;
   margin-top: 0.8rem;
   border-color: #aaa5de;
   background: #302c50;
   color: #ece9ff;
-  animation-delay: 90ms;
 }
 
 @keyframes unfold-invoice {
-  from { opacity: 0; translate: var(--layer-start, 0) var(--layer-depth, 0); scale: 0.93; }
+  from { opacity: 0; translate: var(--layer-x) var(--layer-y); scale: 0.87; }
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .control, .pressable, .serviceCard, .serviceCard::after, .serviceIcon, .disclosure svg { transition: none; }
   .control:active:not(:disabled), .pressable:active:not(:disabled) { scale: 1; }
-  .caseDetails:not([hidden]), .invoiceWorkflow li { animation: none; }
+  .caseDetails:not(.invoiceDetails):not([hidden]),
+  .cornerMotion[data-corner-revealed]::after,
+  .invoiceWorkflow[data-unfold] li { animation: none; }
 }

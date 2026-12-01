@@ -2,11 +2,26 @@
 
 import { useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
+import { Menu } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { showPricing } from "@/lib/site-visibility"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { flashControl } from "./pilot-feedback"
+import { playClickSound } from "./click-sound"
 import styles from "./pilot-interactions.module.css"
+import opening from "./home-opening.module.css"
+import theme from "./site-theme.module.css"
+
+const mobileLinks = [
+  ["Home", "/"],
+  ["Services", "/#ai-services"],
+  ["Product", "/product"],
+  ["About Us", "/about"],
+  ["Pricing", "/pricing"],
+  ["Contact", "/contact"],
+] as const
 
 export default function Navbar({ home = false }: { home?: boolean }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -50,7 +65,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
   }
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-transparent">
+    <nav className={`fixed top-0 left-0 right-0 z-50 ${home ? "" : theme.navbar}`}>
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-20">
           <button
@@ -63,7 +78,7 @@ export default function Navbar({ home = false }: { home?: boolean }) {
               alt="Axilogy Logo"
               width={200}
               height={70}
-              className="object-contain"
+              className={`object-contain ${home ? "" : theme.navLogo}`}
             />
           </button>
           <div className="hidden md:flex items-center gap-8">
@@ -159,15 +174,27 @@ export default function Navbar({ home = false }: { home?: boolean }) {
             </button>
             <Button
               variant="default"
-              className={home
-                ? `px-6 rounded-full ${styles.control} ${styles.primary}`
-                : `bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6 ${styles.pressable}`}
+              className={`px-6 ${styles.control} ${opening.topContact}`}
               onClickCapture={flashControl}
               onClick={handleCallUsNowClick}
             >
               Call Us Now
             </Button>
           </div>
+          <details className={`md:hidden ${theme.mobileMenu}`}>
+            <summary aria-label="Menu" onClick={() => playClickSound()}><Menu size={20} aria-hidden="true" /></summary>
+            <div className={theme.mobileLinks}>
+              {mobileLinks.filter(([, href]) => showPricing || href !== "/pricing").map(([label, href]) => (
+                <Link key={href} href={href} onClick={(event) => {
+                  flashControl(event)
+                  const menu = event.currentTarget.closest("details")
+                  if (menu) menu.open = false
+                }}>
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </details>
         </div>
       </div>
     </nav>

@@ -1,7 +1,6 @@
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Code, Smartphone, Building2, Palette, GitMerge } from "lucide-react"
 import Image from "next/image"
-import SectionSky from "./section-sky"
 import { ServiceCard, ServiceCardIcon } from "./service-card"
 
 const services = [
@@ -40,12 +39,18 @@ const services = [
 export default function SoftwareDevelopmentServices() {
   return (
     <section id="software-development-services" className="py-24 relative min-h-screen flex items-center">
-      <SectionSky />
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Our Software Development Services</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => (
-            <ServiceCard key={index} className="bg-gray-800 border-gray-700 overflow-hidden">
+            <ServiceCard
+              key={index}
+              revealCorner
+              pointerFollow
+              role="group"
+              aria-label={service.title}
+              className="bg-gray-800 border-gray-700 overflow-hidden"
+            >
               {service.backgroundImage ? (
                 <>
                   <div className="absolute inset-0 z-0">

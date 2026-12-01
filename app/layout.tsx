@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import StarCursor from "./components/star-cursor";
+import BackgroundClick from "./components/background-click";
 import starCursorStyles from "./components/star-cursor.module.css";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} ${starCursorStyles.scope}`}>
         {children}
+        <BackgroundClick />
         <StarCursor />
       </body>
     </html>

@@ -1,0 +1,260 @@
+.surface {
+  position: relative;
+  background:
+    radial-gradient(ellipse 76% 475px at 89% 320px, #283055aa, transparent),
+    radial-gradient(ellipse 85% 555px at 85% 92%, #2e203dc7, transparent),
+    linear-gradient(180deg, #080b17, #10162a 54%, #121323);
+  color: #f4f5fd;
+}
+
+.pageWidth {
+  width: min(100% - clamp(36px, 11vw, 160px), 1120px);
+  margin-inline: auto;
+}
+
+.pageHeading {
+  color: #f4f5fd;
+  max-width: 19ch;
+  font-size: clamp(2.5rem, 6.5vw, 6rem);
+  font-weight: 780;
+  line-height: 1.02;
+  letter-spacing: -.068em;
+  text-wrap: balance;
+}
+
+.accent { color: #c7acee; }
+.icon { color: #accefb; }
+
+.panel {
+  composes: frame from "./card-shape.module.css";
+  position: relative;
+  border: 1px solid #819ac65c;
+  background:
+    radial-gradient(ellipse at 100% 0, #3c467442 0, transparent 67%),
+    #131c32e8;
+}
+
+.panel:focus-within { border-color: #9bcbf3a8; }
+
+.field {
+  min-height: 44px;
+  border-color: #7295c06b;
+  background: #0d1428;
+  color: #f1f5ff;
+  font-size: 16px;
+}
+.field:focus-visible {
+  border-color: #b0dcff;
+  outline: 1px solid #a9d2fc;
+  outline-offset: 2px;
+  box-shadow: 0 0 13px #8ebdf64d;
+}
+
+.navbar {
+  background: linear-gradient(180deg, #070a16f3, #070a16b0 67%, #070a1600);
+}
+
+.navLogo { width: clamp(138px, 19vw, 200px); height: auto; }
+
+.mobileMenu { position: relative; }
+.mobileMenu summary {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #7898c698;
+  border-radius: 8px;
+  background: #111b32;
+  color: #d3e5ff;
+  list-style: none;
+  cursor: pointer;
+}
+.mobileMenu summary::-webkit-details-marker { display: none; }
+.mobileMenu summary:focus-visible { outline: 2px solid #b6ddff; outline-offset: 3px; }
+.mobileLinks {
+  composes: frame from "./card-shape.module.css";
+  position: absolute;
+  inset: calc(100% + 10px) 0 auto auto;
+  width: min(72vw, 255px);
+  display: grid;
+  padding: 8px;
+  border: 1px solid #7995bb9c;
+  background: #10172b;
+  box-shadow: 0 14px 45px #03050a91;
+}
+.mobileLinks a { padding: 10px 11px; color: #d7e7ff; }
+.mobileLinks a:hover, .mobileLinks a:focus-visible { background: #263859; color: #fff; }
+
+.footer { color: #e8efff; }
+.footer h3, .footer h4 { color: #f1f1fb; }
+.footer p, .footer a { color: #b9c5da; }
+.footer a:hover { color: #dfcdff; text-decoration: underline; text-underline-offset: 4px; }
+.footer a:focus-visible { outline: 1px solid #b6dbff; outline-offset: 4px; }
+
+.aboutSky[data-continuous-sky] {
+  background: radial-gradient(ellipse at 20% 56%, #1c1c32, transparent 55%), #070b17;
+}
+
+.aboutSky > [aria-hidden="true"] {
+  opacity: .65;
+  mask-image: linear-gradient(180deg, #000 0%, #000 26%, #0008 48%, transparent 78%);
+}
+
+.aboutSky section[id] { scroll-margin-top: 100px; }
+
+.aboutHero {
+  min-height: min(720px, 88svh);
+  display: flex;
+  align-items: center;
+  padding-block: 135px 75px;
+}
+.aboutHero p, .contactHero p { max-width: 60ch; line-height: 1.65; }
+
+.values {
+  display: grid;
+  grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+  gap: clamp(24px, 5vw, 70px);
+  padding-block: 58px 96px;
+}
+.values h2, .contactHero h1 { margin: 0; }
+.values h2 { font-size: clamp(2.125rem, 4.4vw, 4rem); }
+.valuesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.valuesGrid > div { min-height: 148px; padding: 22px; }
+.valuesGrid h3 { color: #c8b8f0; }
+.aboutClosing { padding-block: clamp(66px, 10vw, 158px); }
+
+.pricingIntro {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(112px, 14svh, 158px) 54px;
+  scroll-margin-top: 20px;
+}
+
+.pricingIntro::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 31%;
+  background: repeating-linear-gradient(139deg, transparent 0 21px, #9cb7f32b 21px 22px);
+  mask-image: radial-gradient(ellipse 68% 57% at 73% 44%, #000 12%, #0009 52%, transparent 91%);
+  pointer-events: none;
+  content: "";
+}
+.pricingIntro .pageHeading { margin-inline: auto; }
+.pricingCard {
+  padding: clamp(21px, 4vw, 46px);
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+.pricingCard[data-active="true"] {
+  border-color: #9fc6f8ac;
+  box-shadow: inset 0 0 30px #79b1ed14;
+}
+.pricingCard[data-price-panel="package"] {
+  background:
+    radial-gradient(ellipse 55% 84% at 78% 46%, #42547959, transparent 90%),
+    linear-gradient(112deg, #11192bf5, #181d36f2 66%, #1c213af0);
+}
+.pricingCard[data-price-panel="package"][data-active="true"] {
+  border-color: var(--package-rim, #9fc6f8ac);
+  box-shadow: inset 0 0 0 1px var(--package-rim, transparent), inset 0 0 30px #79b1ed14;
+}
+.pricingCard[data-price-panel="package"]::before {
+  background: var(--package-rim, #8fa8d3);
+  transition: background-color 180ms ease-out;
+}
+.pricingCard[data-price-panel="package"]:focus-within { --package-rim: #b8dbfc; }
+@media (hover: hover) and (pointer: fine) {
+  .pricingCard[data-price-panel="package"]:hover { --package-rim: #b8dbfc; }
+}
+.pricingMedia { width: min(100%, 300px); }
+.pricingMedia img { display: block; width: 100%; height: auto; }
+.pricingCard[data-price-panel][data-active="true"]::after {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #badcff, transparent) 0 0 / clamp(105px, 22%, 175px) 100% no-repeat;
+  pointer-events: none;
+  animation: price-panel-edge 430ms ease-out both;
+  content: "";
+}
+@keyframes price-panel-edge {
+  from { background-position-x: 0%; opacity: .35; }
+  40% { opacity: .9; }
+  to { background-position-x: 100%; opacity: 0; }
+}
+.pricingNext { padding-block: clamp(50px, 7vw, 92px); }
+.pricingTable {
+  min-width: 630px;
+  border: 1px solid #7393c358;
+  background: #121b2fe6;
+}
+.pricingTable th, .pricingTable td { border-bottom: 1px solid #7292bf35; }
+.pricingTable th:nth-child(2), .pricingTable td:nth-child(2) { background: #3127487d; }
+.pricingTable th { color: #eaf0ff; font-size: 12px; }
+.pricingTable tbody tr:nth-child(2n) { background: #141d33; }
+.pricingTable tbody tr:hover { background: #23304a; }
+.tableViewport { overflow-x: auto; }
+.tableViewport:focus-visible { outline: 2px solid #a8cff4; outline-offset: 4px; }
+
+.contactHero { padding-block: clamp(128px, 16svh, 190px) clamp(48px, 6vw, 88px); }
+.contactHero p { margin-top: 19px; }
+.contactSurface {
+  background: linear-gradient(180deg, #090c19 0%, #12162b 55%, #121323 100%);
+}
+.contactContent {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: clamp(68px, 10vw, 130px);
+}
+.contactContent::before {
+  position: absolute;
+  z-index: -1;
+  inset: -115px 49% -20px 0;
+  background: radial-gradient(ellipse 85% 61% at 36% 31%, #76569475, #50426b50 40%, transparent 86%);
+  pointer-events: none;
+  content: "";
+}
+.contactContent [id] { scroll-margin-top: 96px; }
+.contactContent h2 { color: #f1f3fd; }
+.contactPanel { padding: clamp(19px, 3vw, 34px); }
+.contactForm { background: #10182d; }
+.contactField .field { transition: border-color 155ms ease-out, box-shadow 155ms ease-out; }
+.contactField:focus-within label { color: #c6e0ff; }
+.contactField .field:focus {
+  border-color: #a8d4ff;
+  box-shadow: 0 0 11px #8cbeff45, inset 0 0 15px #365c9733;
+}
+.contactEmail { color: #d2e7ff; overflow-wrap: anywhere; text-underline-offset: 3px; }
+.contactEmail:hover { text-decoration: underline; }
+
+@media (max-width: 767px) {
+  .navbar .navLogo { width: min(42vw, 170px); }
+  .aboutHero { min-height: 0; }
+  .aboutSky > [aria-hidden="true"] {
+    opacity: .59;
+    mask-image: linear-gradient(180deg, #000 0%, #000b 17%, #0003 37%, transparent 57%);
+  }
+  .pricingIntro::before {
+    inset-inline-start: 9%;
+    opacity: .5;
+    mask-image: radial-gradient(ellipse 77% 42% at 81% 68%, #000, #0008 49%, transparent 95%);
+  }
+  .contactContent::before { inset: -76px 0 auto; height: 340px; opacity: .72; }
+  .values { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 500px) {
+  .valuesGrid { grid-template-columns: minmax(0, 1fr); }
+  .valuesGrid > div { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricingCard,
+  .pricingCard[data-price-panel="package"]::before,
+  .contactField .field { transition: none; }
+  .pricingCard[data-price-panel][data-active="true"]::after { animation: none; opacity: 0; }
+}

@@ -1,10 +1,9 @@
 "use client"
 
-import { useState } from "react"
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
-import Image from "next/image"
-import SectionSky from "./section-sky"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel"
+import { useEffect, useState } from "react"
+import PhotoZoom from "./photo-zoom"
 import { ServiceCard } from "./service-card"
 import { flashControl } from "./pilot-feedback"
 import styles from "./pilot-interactions.module.css"
@@ -73,17 +72,27 @@ const consultingServices = [
 ]
 
 export default function ITConsulting() {
+  const [api, setApi] = useState<CarouselApi>()
   const [activeIndex, setActiveIndex] = useState(0)
+
+  useEffect(() => {
+    if (!api) return
+    const select = () => setActiveIndex(api.selectedScrollSnap())
+    select()
+    api.on("select", select).on("reInit", select)
+    return () => {
+      api.off("select", select).off("reInit", select)
+    }
+  }, [api])
 
   return (
     <section id="it-consulting" className="py-24 relative min-h-screen flex items-center">
-      <SectionSky />
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">IT Consulting and Strategy</h2>
-        <Carousel className="w-full max-w-6xl mx-auto" onSelect={setActiveIndex}>
+        <Carousel className="w-full max-w-6xl mx-auto" aria-label="IT consulting services" setApi={setApi}>
           <CarouselContent>
             {consultingServices.map((service, index) => (
-              <CarouselItem key={index}>
+              <CarouselItem key={index} aria-hidden={activeIndex !== index}>
                 <ServiceCard className="bg-gray-800/90 border-gray-700 overflow-hidden h-[70vh] flex flex-col">
                   <div className="p-8 flex-grow overflow-auto">
                     <div className="flex flex-col lg:flex-row gap-8 h-full">
@@ -111,12 +120,14 @@ export default function ITConsulting() {
                       {service.image && (
                         <div className="lg:w-[45%] flex-shrink-0">
                           <div className="sticky top-8">
-                            <Image
-                              src={service.image || "/placeholder.svg"}
+                            <PhotoZoom
+                              src={service.image}
                               alt={`${service.title} visualization`}
                               width={800}
                               height={600}
-                              className="rounded-lg object-contain w-full h-auto bg-white/90 p-4"
+                              className="object-contain w-full h-auto"
+                              triggerClassName="w-full"
+                              triggerTabIndex={activeIndex === index ? undefined : -1}
                             />
                           </div>
                         </div>

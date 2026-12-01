@@ -1,282 +1,108 @@
 "use client";
-import { motion, useInView } from "framer-motion";
-import Image from "next/image";
+
 import Link from "next/link";
-import { useRef } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  ChevronRight,
-  Server,
-  FileText,
-  ImageIcon,
-  Zap,
-  Shield,
-  DollarSign,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
-import { flashControl } from "../components/pilot-feedback";
-import styles from "../components/pilot-interactions.module.css";
-import backgroundStyles from "./product-background.module.css";
+import { showPricing } from "@/lib/site-visibility";
+import card from "../components/card-shape.module.css";
+import { playClickSound } from "../components/click-sound";
+import { useEffect, useRef } from "react";
+import { attachArtwork } from "./product-artwork";
+import { attachProductLight, drawProductIcons } from "./product-light";
+import { attachFeatureConnection } from "./feature-connection";
 
-const setupImage = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gr27tj1DZWVH2rZvsrSMEo5kQfXFKf.png";
+const playButtonSound = () => playClickSound();
 
-export default function CubyProductPage() {
-  const router = useRouter();
-  const featureSeam = useRef<HTMLDivElement>(null);
-  const hasReachedFeatures = useInView(featureSeam, {
-    once: true,
-    amount: 0.65,
-    margin: "-80px 0px -90px 0px",
-  });
+export default function ProductPage() {
+  const page = useRef<HTMLElement>(null);
 
-  const handleContactClick = () => {
-    router.push("/contact");
-    // Add a small delay to ensure the page transition is complete
-    setTimeout(() => {
-      const firstSlide = document.querySelector("section");
-      if (firstSlide) {
-        firstSlide.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 100);
-  };
+  useEffect(() => {
+    const main = page.current;
+    if (!main) return;
+    drawProductIcons(main);
+    const artwork = attachArtwork(main);
+    const stopProductLight = attachProductLight(main, artwork.setReflection);
+    const stopFeatureConnection = attachFeatureConnection(main);
+    return () => {
+      stopFeatureConnection?.();
+      stopProductLight?.();
+      artwork.detach();
+    };
+  }, []);
 
   return (
-    <main className={`min-h-screen ${backgroundStyles.page}`}>
-      {/* Hero Section */}
-      <section className={backgroundStyles.hero} aria-labelledby="cuby-title">
-        <motion.div
-          className={backgroundStyles.intro}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <h1 id="cuby-title">
-            CUBY<span>AI</span>
-          </h1>
-          <p>
-            A powerful, in-house AI solution developed by Naton Lab,
-            leveraging the open-source generative AI model, Experience the
-            future of decentralized AI computing.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              size="lg"
-              className={`${backgroundStyles.learn} ${styles.pressable}`}
-              onClickCapture={flashControl}
-              onClick={() => {
-                const featuresSection =
-                  document.getElementById("key-features");
-                if (featuresSection) {
-                  featuresSection.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
-            >
-              Learn More <ChevronRight className="ml-2 h-5 w-5" />
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              className={`bg-white hover:bg-gray-100 text-pink-600 font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
-              onClickCapture={flashControl}
-            >
-              <Link href="/pricing">View Pricing</Link>
-            </Button>
-          </div>
-        </motion.div>
-        <div className={backgroundStyles.photo}>
-          <Image
-            src={setupImage}
-            alt="CUBY AI Mini PC Setup"
-            fill
-            sizes="(max-width: 840px) 100vw, 66vw"
-            priority
-          />
-        </div>
-      </section>
-
-      <div className={backgroundStyles.details}>
-        {/* Key Features Section */}
-        <section
-          id="key-features"
-          className={`py-24 relative overflow-x-clip min-h-screen flex items-center ${backgroundStyles.features}`}
-        >
-          <div ref={featureSeam} className={backgroundStyles.seam} aria-hidden="true">
-            <div className={backgroundStyles.trace}>
-              <div className={`${backgroundStyles.light}${hasReachedFeatures ? ` ${backgroundStyles.sweep}` : ""}`} />
-            </div>
-          </div>
-          <div className="container mx-auto px-4 relative z-20">
-            <h2 className="text-4xl font-bold text-white mb-12 text-center">
-              Key Features
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
-                {
-                  title: "Decentralized AI",
-                  description:
-                    "Runs on a compact mini-PC, allowing complete control over AI operations and data security.",
-                  icon: Server,
-                },
-                {
-                  title: "Text Generation",
-                  description:
-                    "Create high-quality content, such as articles, marketing copy, and creative writing.",
-                  icon: FileText,
-                },
-                {
-                  title: "Data Analysis",
-                  description:
-                    "Analyze and extract key information from documents, improving efficiency and accuracy.",
-                  icon: Zap,
-                },
-                {
-                  title: "Image Generation",
-                  description:
-                    "Create simple images and visuals to support content marketing and design needs.",
-                  icon: ImageIcon,
-                },
-                {
-                  title: "Easy-to-Use",
-                  description:
-                    "Designed to be user-friendly and easy to integrate into existing business workflows.",
-                  icon: Zap,
-                },
-                {
-                  title: "Scalable and Customizable",
-                  description:
-                    "Easily scaled to meet evolving needs and customized to specific requirements.",
-                  icon: Zap,
-                },
-              ].map((feature, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                >
-                  <Card className="bg-gray-800/80 border-gray-700">
-                    <CardHeader>
-                      <feature.icon className="h-8 w-8 text-pink-500 mb-4" />
-                      <CardTitle className="text-xl font-semibold text-white">
-                        {feature.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-gray-400">
-                        {feature.description}
-                      </CardDescription>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Benefits Section */}
-        <section
-          className="py-24 relative overflow-x-clip min-h-screen flex items-center"
-        >
-          <div className="container mx-auto px-4 relative z-20">
-            <h2 className="text-4xl font-bold text-white mb-12 text-center">
-              Benefits
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
-                {
-                  title: "Enhanced Productivity",
-                  description:
-                    "Automate tasks, streamline workflows, and increase efficiency.",
-                  icon: Zap,
-                },
-                {
-                  title: "Increased Creativity",
-                  description:
-                    "Unlock new creative possibilities with AI-powered content generation.",
-                  icon: ImageIcon,
-                },
-                {
-                  title: "Improved Data Security",
-                  description:
-                    "Protect sensitive data and maintain full control over your information.",
-                  icon: Shield,
-                },
-                {
-                  title: "Offline Capability",
-                  description:
-                    "Operate completely offline without internet dependency, ensuring maximum data privacy and security.",
-                  icon: Shield,
-                },
-                {
-                  title: "Cost-Effectiveness",
-                  description:
-                    "Eliminate the need for expensive cloud subscriptions and reduce operational expenses.",
-                  icon: DollarSign,
-                },
-                {
-                  title: "Competitive Advantage",
-                  description:
-                    "Gain a competitive edge by leveraging the power of AI within your own infrastructure.",
-                  icon: Zap,
-                },
-              ].map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                >
-                  <Card className="bg-gray-900/80 border-gray-700">
-                    <CardHeader>
-                      <benefit.icon className="h-8 w-8 text-pink-500 mb-4" />
-                      <CardTitle className="text-xl font-semibold text-white">
-                        {benefit.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-gray-400">
-                        {benefit.description}
-                      </CardDescription>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Call to Action Section */}
-        <section
-          className="py-24 relative overflow-x-clip min-h-screen flex items-center"
-        >
-          <div className="container mx-auto px-4 text-center relative z-20">
-            <h2 className="text-4xl font-bold text-white mb-6">
-              Ready to Empower Your Business with AI?
-            </h2>
-            <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
-              CubyAI empowers businesses to harness the power of AI while
-              maintaining data security and control. It's a valuable tool for
-              companies looking to enhance their operations, improve efficiency,
-              and unlock new opportunities in the age of AI.
-            </p>
-            <Button
-              size="lg"
-              className={`btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-6 text-lg rounded-full ${styles.pressable}`}
-              onClickCapture={flashControl}
-              onClick={handleContactClick}
-            >
-              Contact Us for More Information
-            </Button>
-          </div>
-        </section>
+    <main ref={page}>
+    <section className="hero" aria-labelledby="cuby-title">
+    <h1 id="cuby-title">CUBY<span>AI</span></h1>
+    <div className="hardware-scene">
+      <canvas className="hardware" width={850} height={680} role="img" aria-label="Illustration of the CUBYAI tower and compact unit joined by a cable on their base"></canvas>
+      <canvas className="hardware-light" width={850} height={680} aria-hidden="true"></canvas>
+      <canvas className="hardware-front" width={850} height={680} aria-hidden="true"></canvas>
+      <button className="hardware-trigger" type="button" aria-label="Send light around the Axilogy triangle" onClick={playButtonSound}></button>
+    </div>
+    <div className="intro">
+      <p>A powerful, in-house AI solution developed by Naton Lab, leveraging the open-source generative AI model, Experience the future of decentralized AI computing.</p>
+      <div className="actions">
+        <a className="button primary" href="#key-features" onClick={playButtonSound}>Learn More</a>
+        {showPricing && <Link className="button secondary" href="/pricing" onClick={playButtonSound}>View Pricing</Link>}
       </div>
+    </div>
+    </section>
+
+    <canvas className="feature-connection" width={1} height={1} aria-hidden="true"></canvas>
+
+    <section className="feature-zone section-width" id="key-features" aria-labelledby="feature-title">
+      <div className="feature-heading">
+        <h2 id="feature-title"><span>Key</span> Features</h2>
+        <div className="feature-trace" aria-hidden="true"></div>
+      </div>
+      <ul className="details-grid feature-list">
+        <li className="detail-cell trace-card"><canvas width={32} height={32} data-icon="processor" aria-hidden="true"></canvas><div><h3>Decentralized AI</h3>
+<p>Runs on a compact mini-PC, allowing complete control over AI operations and data security.</p></div></li>
+<li className="detail-cell"><canvas width={32} height={32} data-icon="document" aria-hidden="true"></canvas><div><h3>Text Generation</h3>
+<p>Create high-quality content, such as articles, marketing copy, and creative writing.</p></div></li>
+<li className="detail-cell"><canvas width={32} height={32} data-icon="chart" aria-hidden="true"></canvas><div><h3>Data Analysis</h3>
+<p>Analyze and extract key information from documents, improving efficiency and accuracy.</p></div></li>
+<li className="detail-cell"><canvas width={32} height={32} data-icon="image" aria-hidden="true"></canvas><div><h3>Image Generation</h3>
+<p>Create simple images and visuals to support content marketing and design needs.</p></div></li>
+<li className="detail-cell"><canvas width={32} height={32} data-icon="workflow" aria-hidden="true"></canvas><div><h3>Easy-to-Use</h3>
+<p>Designed to be user-friendly and easy to integrate into existing business workflows.</p></div></li>
+<li className="detail-cell"><canvas width={32} height={32} data-icon="scalable" aria-hidden="true"></canvas><div><h3>Scalable and Customizable</h3>
+<p>Easily scaled to meet evolving needs and customized to specific requirements.</p></div></li>
+      </ul>
+    </section>
+
+    <section className="benefit-zone section-width" aria-labelledby="benefit-title">
+      <h2 id="benefit-title">Benefits</h2>
+      <div className="benefit-layout">
+        <div className={`privacy-block ${card.frame}`}>
+          <canvas width={156} height={138} data-icon="privacy" aria-hidden="true"></canvas>
+          <div className="privacy-content">
+            <div><h3>Improved Data Security</h3>
+<p>Protect sensitive data and maintain full control over your information.</p></div>
+<div><h3>Offline Capability</h3>
+<p>Operate completely offline without internet dependency, ensuring maximum data privacy and security.</p></div>
+          </div>
+        </div>
+        <ul className="details-grid benefit-list">
+          <li className="detail-cell"><div><h3>Enhanced Productivity</h3>
+<p>Automate tasks, streamline workflows, and increase efficiency.</p></div></li>
+<li className="detail-cell"><div><h3>Increased Creativity</h3>
+<p>Unlock new creative possibilities with AI-powered content generation.</p></div></li>
+<li className="detail-cell"><div><h3>Cost-Effectiveness</h3>
+<p>Eliminate the need for expensive cloud subscriptions and reduce operational expenses.</p></div></li>
+<li className="detail-cell"><div><h3>Competitive Advantage</h3>
+<p>Gain a competitive edge by leveraging the power of AI within your own infrastructure.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section className="contact-zone section-width" aria-labelledby="contact-title">
+      <h2 id="contact-title">Ready to Empower Your Business with AI?</h2>
+      <div className="contact-intro">
+        <p>CubyAI empowers businesses to harness the power of AI while maintaining data security and control. It's a valuable tool for companies looking to enhance their operations, improve efficiency, and unlock new opportunities in the age of AI.</p>
+        <Link className="button primary trace-contact" href="/contact" onClick={playButtonSound}>Contact Us for More Information</Link>
+      </div>
+    </section>
+
     </main>
   );
 }

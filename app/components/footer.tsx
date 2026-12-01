@@ -1,13 +1,22 @@
 import Link from "next/link"
+import { showPricing } from "@/lib/site-visibility"
 import type { ReactNode } from "react"
 import skyStyles from "./starfield.module.css"
+import theme from "./site-theme.module.css"
 
-export default function Footer({ background }: { background?: ReactNode }) {
+export default function Footer({
+  background,
+  continuousBackground = false,
+}: { background?: ReactNode; continuousBackground?: boolean }) {
+  const surface = continuousBackground
+    ? "relative"
+    : background ? "bg-gray-900 relative isolate " + skyStyles.scope + " " + skyStyles.footer : "bg-gray-900"
+
   return (
-    <footer className={`bg-gray-900 text-white py-12${background ? ` relative isolate ${skyStyles.scope} ${skyStyles.footer}` : ""}`}>
+    <footer className={`py-12 ${theme.footer} ${surface}`}>
       {background}
-      <div className={`container mx-auto px-4${background ? " relative z-20" : ""}`}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className={`container mx-auto px-4${background || continuousBackground ? " relative z-20" : ""}`}>
+        <div className={`grid grid-cols-1 md:grid-cols-3 gap-8${continuousBackground ? " mx-auto max-w-6xl" : ""}`}>
           <div>
             <h3 className="text-xl font-bold mb-4">Axilogy</h3>
             <p className="text-gray-400">Empowering businesses with innovative AI and IT solutions.</p>
@@ -53,11 +62,13 @@ export default function Footer({ background }: { background?: ReactNode }) {
                   CUBYAI Product
                 </Link>
               </li>
-              <li>
-                <Link href="/pricing" className="text-gray-400 hover:text-white transition-colors">
-                  Pricing
-                </Link>
-              </li>
+              {showPricing && (
+                <li>
+                  <Link href="/pricing" className="text-gray-400 hover:text-white transition-colors">
+                    Pricing
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="/contact" className="text-gray-400 hover:text-white transition-colors">
                   Contact
@@ -66,7 +77,7 @@ export default function Footer({ background }: { background?: ReactNode }) {
             </ul>
           </div>
         </div>
-        <div className="mt-8 pt-8 border-t border-gray-800 text-center">
+        <div className={`mt-8 pt-8 text-center${continuousBackground ? "" : " border-t border-slate-700/50"}`}>
           <p className="text-gray-400">&copy; 2022 Axilogy Limited. All rights reserved.</p>
         </div>
       </div>

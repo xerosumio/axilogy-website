@@ -61,3 +61,31 @@
   transform: scale(0.79);
   transition-duration: 50ms;
 }
+
+.textGlyph {
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  width: 10px;
+  height: 18px;
+  visibility: hidden;
+  background: linear-gradient(180deg, #b3d5ff, #f1f7ff 50%, #b3d5ff) center / 1.5px 100% no-repeat;
+  filter: drop-shadow(0 0 1px #030718) drop-shadow(0 0 2px #8eb8ff8f);
+}
+
+.textGlyph::before,
+.textGlyph::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2.5px;
+  background: #c9e1ff;
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+  content: "";
+}
+
+.textGlyph::before { top: 0; }
+.textGlyph::after { bottom: 0; transform: rotate(180deg); }
+
+.scope[data-star-cursor="text"] .glyph { visibility: hidden; }
+.scope[data-star-cursor="text"] .textGlyph { visibility: visible; }

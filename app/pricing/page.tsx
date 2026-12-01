@@ -1,5 +1,4 @@
 "use client";
-import { motion } from "framer-motion";
 import {
   Table,
   TableBody,
@@ -21,24 +20,38 @@ import {
   MemoryStickIcon as Memory,
   HardDrive,
   Monitor,
-  ChevronRight,
-  ChevronLeft,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import SiteButton from "../components/site-button";
+import theme from "../components/site-theme.module.css";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
-import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { flashControl } from "../components/pilot-feedback";
 import styles from "../components/pilot-interactions.module.css";
+import PricingPhoto from "./pricing-photo";
+
 export default function PricingPage() {
   const router = useRouter();
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
+  const [activePanel, setActivePanel] = useState(0);
+
+  useEffect(() => {
+    if (!carouselApi) return;
+    const update = () => setActivePanel(carouselApi.selectedScrollSnap());
+    update();
+    carouselApi.on("select", update).on("reInit", update);
+    return () => {
+      carouselApi.off("select", update).off("reInit", update);
+    };
+  }, [carouselApi]);
+
   const handleCallUsNowClick = () => {
     router.push("/contact");
     // Add a small delay to ensure the page transition is complete
@@ -49,8 +62,6 @@ export default function PricingPage() {
       }
     }, 100);
   };
-
-  const [activeSlide, setActiveSlide] = useState(0);
 
   const specs = [
     {
@@ -115,104 +126,76 @@ export default function PricingPage() {
   ];
 
   return (
-    <main className="bg-gray-900 relative">
-      <div className="fixed inset-0 z-0">
-        <Image
-          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QGHcWGjNR7LqcUVtu2MrF2fjDW7UVm.png"
-          alt="Carbon fiber background with red accents"
-          fill
-          className="object-cover"
-          priority
-          quality={100}
-        />
-      </div>
-
-      <section
-        className="min-h-screen flex items-center justify-center py-24 relative z-10"
-      >
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-8 text-center">
-              CUBY<span className="text-pink-500">AI</span> Pricing
-            </h1>
-          </motion.div>
+    <main>
+      <section id="pricing-options" className={theme.pricingIntro}>
+        <div className={theme.pageWidth}>
+          <h1 className={`${theme.pageHeading} mb-10 text-center`}>
+            CUBY<span className={theme.accent}>AI</span> Pricing
+          </h1>
 
           <Carousel
             className="w-full"
-            setApi={undefined}
-            onSelect={setActiveSlide}
-            index={activeSlide}
+            aria-label="CUBYAI package and technical specifications"
+            opts={{ breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } }}
+            setApi={setCarouselApi}
           >
             <CarouselContent>
               {/* Pricing Slide */}
-              <CarouselItem>
+              <CarouselItem aria-hidden={activePanel !== 0}>
                 <div className="flex justify-center">
-                  <div className="bg-gray-800/90 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-gray-700 max-w-4xl w-full">
+                  <div data-price-panel="package" data-active={activePanel === 0} className={`${theme.panel} ${theme.pricingCard} max-w-4xl w-full`}>
                     <div className="grid md:grid-cols-2 gap-8">
                       <div>
                         <h2 className="text-2xl font-bold text-white mb-4">
                           CUBYAI Enterprise Package
                         </h2>
-                        <div className="flex items-center mb-6">
-                          <span className="text-4xl font-bold text-pink-500">
+                        <div className="flex flex-wrap items-baseline gap-x-2 mb-6">
+                          <span className={`text-[clamp(2rem,5vw,3.5rem)] tracking-tight font-bold ${theme.accent}`}>
                             20,000 HKD
                           </span>
-                          <span className="text-lg text-white/70 ml-2">
+                          <span className="text-lg text-white/70">
                             one-time
                           </span>
                         </div>
                         <ul className="text-white/80 text-base mb-6 space-y-2">
                           <li className="flex items-center">
-                            <CreditCard className="h-5 w-5 mr-2 text-pink-500 flex-shrink-0" />
+                            <CreditCard className={`h-5 w-5 mr-2 flex-shrink-0 ${theme.icon}`} />
                             <span>One-time payment</span>
                           </li>
                           <li className="flex items-center">
-                            <Server className="h-5 w-5 mr-2 text-pink-500 flex-shrink-0" />
+                            <Server className={`h-5 w-5 mr-2 flex-shrink-0 ${theme.icon}`} />
                             <span>On-premises deployment</span>
                           </li>
                           <li className="flex items-center">
-                            <Shield className="h-5 w-5 mr-2 text-pink-500 flex-shrink-0" />
+                            <Shield className={`h-5 w-5 mr-2 flex-shrink-0 ${theme.icon}`} />
                             <span>Data privacy & control</span>
                           </li>
                           <li className="flex items-center">
-                            <Box className="h-5 w-5 mr-2 text-pink-500 flex-shrink-0" />
+                            <Box className={`h-5 w-5 mr-2 flex-shrink-0 ${theme.icon}`} />
                             <span>All CUBYAI features</span>
                           </li>
                           <li className="flex items-center">
-                            <InfinityIcon className="h-5 w-5 mr-2 text-pink-500 flex-shrink-0" />
+                            <InfinityIcon className={`h-5 w-5 mr-2 flex-shrink-0 ${theme.icon}`} />
                             <span>Unlimited usage</span>
                           </li>
                           <li className="flex items-center">
-                            <Globe className="h-5 w-5 mr-2 text-pink-500 flex-shrink-0" />
+                            <Globe className={`h-5 w-5 mr-2 flex-shrink-0 ${theme.icon}`} />
                             <span>Web search integration</span>
                           </li>
                         </ul>
                         <div className="text-center md:text-left">
-                          <Button
+                          <SiteButton
                             onClick={handleCallUsNowClick}
-                            onClickCapture={flashControl}
+                            tabIndex={activePanel === 0 ? undefined : -1}
                             size="lg"
-                            className={`bg-pink-600 hover:bg-pink-700 text-white font-semibold px-6 py-3 text-base rounded-full w-full md:w-auto ${styles.pressable}`}
+                            className="w-full md:w-auto min-h-11 h-auto px-6 py-3 text-base"
                           >
                             Get Started with CUBYAI
-                          </Button>
+                          </SiteButton>
                         </div>
                       </div>
                       <div className="flex items-center justify-center">
-                        <div className="relative w-full max-w-[300px]">
-                          <Image
-                            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-EHX4K1ObhhAmGIK8sVpK3QVfpGq69z.png"
-                            alt="CUBYAI Mini PC and packaging"
-                            width={500}
-                            height={500}
-                            className="rounded-lg"
-                            priority
-                          />
-                        </div>
+                        <PricingPhoto active={activePanel === 0} />
                       </div>
                     </div>
                   </div>
@@ -220,9 +203,9 @@ export default function PricingPage() {
               </CarouselItem>
 
               {/* Technical Specifications Slide */}
-              <CarouselItem>
+              <CarouselItem aria-hidden={activePanel !== 1}>
                 <div className="flex justify-center">
-                  <div className="bg-gray-800/90 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-gray-700 max-w-4xl w-full">
+                  <div data-price-panel="specifications" data-active={activePanel === 1} className={`${theme.panel} ${theme.pricingCard} max-w-4xl w-full`}>
                     <h2 className="text-2xl font-bold text-white mb-6">
                       Technical Specifications
                     </h2>
@@ -230,7 +213,7 @@ export default function PricingPage() {
                       {specs.map((section, index) => (
                         <div key={index} className="space-y-4">
                           <div className="flex items-center gap-2 mb-4">
-                            <section.icon className="h-6 w-6 text-pink-500" />
+                            <section.icon className={`h-6 w-6 ${theme.icon}`} />
                             <h3 className="text-lg font-semibold text-white">
                               {section.category}
                             </h3>
@@ -263,38 +246,34 @@ export default function PricingPage() {
               </CarouselItem>
             </CarouselContent>
 
-            <div className="flex justify-center mt-4 space-x-4">
+            <div className="flex justify-center mt-4 space-x-4" role="group" aria-label="Pricing panels">
               <CarouselPrevious
-                className={`relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white ${styles.pressable}`}
+                className={`relative inset-0 translate-y-0 size-11 ${styles.control} ${styles.secondary}`}
                 onClickCapture={flashControl}
-              >
-                <ChevronLeft className="h-6 w-6" />
-              </CarouselPrevious>
+              />
               <CarouselNext
-                className={`relative inset-0 translate-y-0 bg-pink-600 hover:bg-pink-700 text-white ${styles.pressable}`}
+                className={`relative inset-0 translate-y-0 size-11 ${styles.control} ${styles.secondary}`}
                 onClickCapture={flashControl}
-              >
-                <ChevronRight className="h-6 w-6" />
-              </CarouselNext>
+              />
             </div>
           </Carousel>
         </div>
       </section>
 
       <section
-        className="min-h-screen flex items-center justify-center py-12 px-4 relative z-10"
+        className={theme.pricingNext}
       >
-        <div className="container mx-auto max-w-6xl">
-          <h2 className="text-3xl font-bold text-white mb-8 text-center">
+        <div className={theme.pageWidth}>
+          <h2 id="feature-comparison" className="text-3xl font-bold text-white mb-8 text-center">
             Feature Comparison
           </h2>
 
-          <div className="overflow-x-auto shadow-md rounded-lg">
+          <div className={theme.tableViewport} tabIndex={0} role="region" aria-labelledby="feature-comparison">
             <div className="inline-block min-w-full align-middle">
               <div className="overflow-hidden border-b border-gray-700">
-                <Table className="min-w-full">
+                <Table className={theme.pricingTable}>
                   <TableHeader>
-                    <TableRow className="bg-gray-800/90 backdrop-blur-sm">
+                    <TableRow>
                       <TableHead className="py-2 px-4 text-left text-[10px] font-medium text-white uppercase tracking-wider">
                         Feature
                       </TableHead>
@@ -311,13 +290,8 @@ export default function PricingPage() {
                   </TableHeader>
                   <TableBody>
                     {features.map((feature, index) => (
-                      <TableRow
-                        key={index}
-                        className={
-                          index % 2 === 0 ? "bg-gray-800/80" : "bg-gray-900/80"
-                        }
-                      >
-                        <TableCell className="py-2 px-4 text-xs font-medium text-white">
+                      <TableRow key={index}>
+                        <TableCell className="py-3 px-4 text-sm font-medium text-white">
                           {feature.name}
                         </TableCell>
                         <TableCell className="py-2 px-4 text-center">
@@ -352,10 +326,10 @@ export default function PricingPage() {
       </section>
 
       <section
-        className="min-h-screen flex items-center justify-center py-24 relative z-10"
+        className={theme.pricingNext}
       >
-        <div className="container mx-auto px-4 text-center">
-          <div className="bg-gray-800/90 backdrop-blur-sm p-8 rounded-lg border border-gray-700 max-w-3xl mx-auto">
+        <div className={`${theme.pageWidth} text-center`}>
+          <div className={`${theme.panel} ${theme.pricingCard} max-w-3xl mx-auto`}>
             <h2 className="text-3xl font-bold text-white mb-6">
               Why Choose CUBYAI?
             </h2>
@@ -373,13 +347,13 @@ export default function PricingPage() {
               Powered by NATON LAB, CUBYAI brings you state-of-the-art AI
               capabilities tailored for enterprise needs.
             </p>
-            <Button
+            <SiteButton
               size="lg"
-              className={`btn-width bg-pink-600 hover:bg-pink-700 text-white font-semibold px-8 py-4 text-lg rounded-full ${styles.pressable}`}
-              onClickCapture={flashControl}
+              className="min-h-11 h-auto px-6 py-3 text-base"
+              onClick={handleCallUsNowClick}
             >
               Contact Us for More Information
-            </Button>
+            </SiteButton>
           </div>
         </div>
       </section>

@@ -1,7 +1,6 @@
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Eye, TrendingUp, Brain, Lightbulb } from "lucide-react"
 import Image from "next/image"
-import SectionSky from "./section-sky"
 import { ServiceCard, ServiceCardIcon } from "./service-card"
 import styles from "./pilot-interactions.module.css"
 
@@ -32,54 +31,68 @@ const services = [
   },
 ]
 
+function AIServiceCard({ service, featured, pointerFollow }: {
+  service: (typeof services)[number]; featured?: boolean; pointerFollow?: boolean
+}) {
+  return (
+    <ServiceCard
+      revealCorner
+      pointerFollow={pointerFollow}
+      role="group"
+      aria-label={service.title}
+      className={`bg-gray-800 border-gray-700 overflow-hidden ${
+        service.backgroundImage ? "min-h-[400px]" : ""
+      }`}
+    >
+      {service.backgroundImage && (
+        <>
+          <div className="absolute inset-0 z-0">
+            <div className={`absolute inset-0 z-10 ${featured ? styles.serviceVeil : "bg-gray-900/70 backdrop-blur-[2px]"}`} />
+            <Image
+              src={service.backgroundImage || "/placeholder.svg"}
+              alt={`${service.title} background`}
+              fill
+              className="object-cover"
+            />
+          </div>
+          <div className={`relative ${featured ? "z-20" : "z-10"}`}>
+            <CardHeader>
+              <ServiceCardIcon icon={service.icon} className={featured ? "mb-4" : "mb-6"} />
+              <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription className="text-gray-300">{service.description}</CardDescription>
+            </CardContent>
+          </div>
+        </>
+      )}
+      {!service.backgroundImage && (
+        <>
+          <CardHeader>
+            <ServiceCardIcon icon={service.icon} className="mb-6" />
+            <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CardDescription className="text-gray-400">{service.description}</CardDescription>
+          </CardContent>
+        </>
+      )}
+    </ServiceCard>
+  )
+}
+
+export function ComputerVisionCard({ pointerFollow }: { pointerFollow?: boolean }) {
+  return <AIServiceCard service={services[0]} featured pointerFollow={pointerFollow} />
+}
+
 export default function AIServices() {
   return (
     <section id="ai-services" className="py-24 relative min-h-screen flex items-center">
-      <SectionSky openingTransition />
       <div className="container mx-auto px-4 relative z-20">
         <h2 className="text-4xl font-bold text-white mb-12 text-center">Our AI Services</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {services.map((service, index) => (
-            <ServiceCard
-              key={index}
-              className={`bg-gray-800 border-gray-700 overflow-hidden ${
-                service.backgroundImage ? "min-h-[400px]" : ""
-              }`}
-            >
-              {service.backgroundImage && (
-                <>
-                  <div className="absolute inset-0 z-0">
-                    <div className={`absolute inset-0 z-10 ${index === 0 ? styles.serviceVeil : "bg-gray-900/70 backdrop-blur-[2px]"}`} />
-                    <Image
-                      src={service.backgroundImage || "/placeholder.svg"}
-                      alt={`${service.title} background`}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className={`relative ${index === 0 ? "z-20" : "z-10"}`}>
-                    <CardHeader>
-                      <ServiceCardIcon icon={service.icon} className={index === 0 ? "mb-4" : "mb-6"} />
-                      <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-gray-300">{service.description}</CardDescription>
-                    </CardContent>
-                  </div>
-                </>
-              )}
-              {!service.backgroundImage && (
-                <>
-                  <CardHeader>
-                    <ServiceCardIcon icon={service.icon} className="mb-6" />
-                    <CardTitle className="text-xl font-semibold text-white">{service.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-gray-400">{service.description}</CardDescription>
-                  </CardContent>
-                </>
-              )}
-            </ServiceCard>
+            <AIServiceCard key={service.title} service={service} featured={index === 0} pointerFollow />
           ))}
         </div>
       </div>
