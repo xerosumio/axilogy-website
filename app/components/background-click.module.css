@@ -1,0 +1,19 @@
+.ripple {
+  position: fixed;
+  z-index: 55;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px #79baf0);
+}
+
+.ripple::before {
+  position: absolute;
+  inset: 0;
+  background: #bbddfa;
+  clip-path: polygon(evenodd, 50% 0%, 100% 75%, 0% 75%, 50% 0%, 50% 8%, 7% 71%, 93% 71%, 50% 8%);
+  content: "";
+}

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -9,10 +8,14 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
-import { Triangle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { playClickSound } from "./click-sound";
+import { flashControl } from "./pilot-feedback";
+import opening from "./home-opening.module.css";
+import styles from "./pilot-interactions.module.css";
 
 const AutoChangingText = () => {
   const [text, setText] = React.useState("TRADITIONAL");
@@ -37,7 +40,7 @@ const AutoChangingText = () => {
   };
 
   return (
-    <span className="inline-block w-[300px]">
+    <span className={`inline-block w-[300px] ${opening.changingWord}`}>
       <span
         className={`inline-block ${animationClass}`}
         onAnimationEnd={handleAnimationEnd}
@@ -69,16 +72,19 @@ const slides = [
 ];
 
 export default function HeroCarousel() {
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prevIndex) => (prevIndex + 1) % slides.length);
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, []);
+    if (!carouselApi) return;
+    const sync = () => setActiveIndex(carouselApi.selectedScrollSnap());
+    sync();
+    carouselApi.on("select", sync).on("reInit", sync);
+    return () => {
+      carouselApi.off("select", sync).off("reInit", sync);
+    };
+  }, [carouselApi]);
 
   const handleLearnMore = () => {
     const aiServicesSection = document.getElementById("ai-services");
@@ -121,32 +127,22 @@ export default function HeroCarousel() {
   };
 
   return (
-    <section className="relative min-h-screen bg-black flex items-center">
+    <section className="relative min-h-screen flex items-center">
       <style jsx>{`
         ${rotateUpKeyframes}
         ${rotateUpStyles}
         ${slideInKeyframes}
       `}</style>
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-black/30 z-10" />
-        <Image
-          src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-dZa9aawTRb3zF9iEg8FgAfMng8BIrk.png"
-          alt="Deep space nebula background"
-          fill
-          className="object-cover opacity-70 mix-blend-overlay"
-          priority
-          quality={100}
-        />
-      </div>
 
       <div className="relative z-20 container mx-auto px-4 pt-32">
         <Carousel
           className="w-full max-w-6xl mx-auto px-4 md:px-20"
-          index={activeIndex}
+          setApi={setCarouselApi}
+          aria-label="Axilogy services"
         >
           <CarouselContent>
             {slides.map((slide, index) => (
-              <CarouselItem key={index}>
+              <CarouselItem key={slide.title} aria-hidden={index !== activeIndex}>
                 <div className="max-w-3xl">
                   <h2 className="text-white/75 text-xl mb-4 tracking-wider">
                     THE FUTURE OF TECHNOLOGY IS HERE WITH AXILOGY'S
@@ -158,30 +154,48 @@ export default function HeroCarousel() {
                     {slide.description}
                   </p>
                   <div className="flex flex-wrap gap-4 mb-8 btn-text">
-                    {slide.buttons.map((buttonText, buttonIndex) => (
-                      <Button
-                        key={buttonIndex}
-                        size="lg"
-                        className={`bg-pink-600 hover:bg-pink-700 text-white font-bold px-8 py-6 text-lg rounded-full transition-all duration-300 ${
-                          index === activeIndex ? "slide-in" : ""
-                        }`}
-                        style={{ animationDelay: `${buttonIndex * 0.1}s` }}
-                        onClick={() => handleButtonClick(buttonText)}
-                      >
-                        {buttonText}
-                      </Button>
-                    ))}
+                    {slide.buttons.map((buttonText, buttonIndex) => {
+                      const primary = buttonIndex === 0;
+                      const appearance = primary
+                        ? opening.mainAction
+                        : buttonIndex === 1
+                          ? opening.secondaryAction
+                          : opening.textAction;
+
+                      return (
+                        <Button
+                          key={buttonText}
+                          type="button"
+                          size="lg"
+                          tabIndex={index === activeIndex ? undefined : -1}
+                          className={`${styles.control} ${styles.heroButton} ${opening.action} ${appearance} text-lg ${index === activeIndex ? "slide-in" : ""}`}
+                          style={{ animationDelay: buttonIndex * 100 + "ms" }}
+                          onClick={(event) => {
+                            if (primary) playClickSound();
+                            else flashControl(event);
+                            handleButtonClick(buttonText);
+                          }}
+                        >
+                          {buttonText}
+                          {primary && <span className={opening.buttonLight} aria-hidden="true" />}
+                        </Button>
+                      );
+                    })}
                   </div>
                 </div>
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="left-0  bg-pink-600 hover:bg-pink-700 text-white">
-            <Triangle className="h-4 w-4 rotate-[-90deg]" />
-          </CarouselPrevious>
-          <CarouselNext className="right-0  bg-pink-600 hover:bg-pink-700 text-white">
-            <Triangle className="h-4 w-4 rotate-90" />
-          </CarouselNext>
+          <div className={styles.heroArrows} role="group" aria-label="Slide controls">
+            <CarouselPrevious
+              className={`left-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`}
+              onClickCapture={flashControl}
+            />
+            <CarouselNext
+              className={`right-0 ${styles.control} ${styles.secondary} ${styles.heroArrow}`}
+              onClickCapture={flashControl}
+            />
+          </div>
         </Carousel>
       </div>
     </section>

@@ -1,147 +1,95 @@
 "use client"
 
-import { useState } from "react"
-import { motion } from "framer-motion"
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState, type FormEvent } from "react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Mail } from "lucide-react"
 import Navbar from "../components/navbar"
 import Footer from "../components/footer"
-import { useSmoothScroll } from "../hooks/useSmoothScroll"
+import SiteButton from "../components/site-button"
+import theme from "../components/site-theme.module.css"
 
 export default function ContactPage() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const sectionsRef = useSmoothScroll(3)
+  const [ready, setReady] = useState(false)
+  const [status, setStatus] = useState<"idle" | "sending" | "complete">("idle")
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => setReady(true), [])
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setIsSubmitting(true)
-
-    // Simulating form submission
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-
-    setIsSubmitting(false)
-    alert("Thank you for your message. We'll get back to you soon!")
-    event.currentTarget.reset()
+    if (!ready || status === "sending") return
+    const form = event.currentTarget
+    setStatus("sending")
+    await new Promise((resolve) => window.setTimeout(resolve, 550))
+    form.reset()
+    setStatus("complete")
   }
 
   return (
-    <main className="bg-gray-900 min-h-screen">
+    <div className={`${theme.surface} ${theme.contactSurface}`}>
       <Navbar />
-      <div className="relative">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-dZa9aawTRb3zF9iEg8FgAfMng8BIrk.png"
-            alt="Deep space nebula background"
-            fill
-            className="object-cover opacity-30"
-          />
-        </div>
-
-        <div
-          ref={(el) => (sectionsRef.current[0] = el)}
-          className="min-h-screen flex items-center justify-center relative z-10"
-        >
-          <div className="container mx-auto px-4 py-16">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-              <h1 className="text-4xl md:text-6xl font-bold text-white mb-8 text-center">
-                Get in Touch with <span className="text-pink-500">Axilogy</span>
-              </h1>
-              <p className="text-xl text-white/80 mb-12 text-center max-w-3xl mx-auto">
-                We're here to answer your questions and discuss how we can help transform your business with
-                cutting-edge AI and IT solutions.
-              </p>
-            </motion.div>
+      <main>
+        <section className={theme.contactHero} aria-labelledby="contact-heading">
+          <div className={theme.pageWidth}>
+            <h1 id="contact-heading" className={theme.pageHeading}>
+              Get in Touch with <span className={theme.accent}>Axilogy</span>
+            </h1>
+            <p className="text-lg md:text-xl text-white/80">
+              We're here to answer your questions and discuss how we can help transform your business with
+              cutting-edge AI and IT solutions.
+            </p>
           </div>
-        </div>
+        </section>
 
-        <div
-          ref={(el) => (sectionsRef.current[1] = el)}
-          className="min-h-screen flex items-center justify-center relative z-10"
-        >
-          <div className="container mx-auto px-4 py-16">
-            <div className="grid md:grid-cols-2 gap-12 items-start">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-              >
-                <h2 className="text-2xl font-bold text-white mb-6">Contact Information</h2>
-                <div className="space-y-4">
-                  <div className="flex items-center text-white">
-                    <Mail className="w-6 h-6 mr-4 text-pink-500" />
-                    <span>info@axilogy.io</span>
-                  </div>
+        <section className={theme.contactContent} aria-label="Contact information and message form">
+          <div className={[theme.pageWidth, "grid items-start gap-6 md:grid-cols-[.8fr_1.2fr] md:gap-10"].join(" ")}>
+            <div id="contact-info" className={[theme.panel, theme.contactPanel].join(" ")}>
+              <h2 className="text-2xl font-semibold mb-5">Contact Information</h2>
+              <div className="flex items-center gap-3">
+                <Mail className={theme.icon} size={20} aria-hidden="true" />
+                <a className={theme.contactEmail} href="mailto:info@axilogy.io">info@axilogy.io</a>
+              </div>
+
+              <h2 className="text-2xl font-semibold mt-9 mb-4">Office Hours</h2>
+              <p className="text-white/80 leading-relaxed">
+                Monday - Friday: 9:00 AM - 6:00 PM
+                <br />
+                Saturday: 10:00 AM - 2:00 PM
+                <br />
+                Sunday: Closed
+              </p>
+            </div>
+
+            <div id="message-form" className={[theme.panel, theme.contactPanel, theme.contactForm].join(" ")}>
+              <h2 className="text-2xl font-semibold mb-5">Send Us a Message</h2>
+              <form onSubmit={handleSubmit} className="space-y-5" aria-busy={status === "sending"}>
+                <div className={theme.contactField}>
+                  <Label htmlFor="name">Name</Label>
+                  <Input id="name" name="name" required autoComplete="name" className={["mt-2", theme.field].join(" ")} />
                 </div>
-
-                <h2 className="text-2xl font-bold text-white mt-12 mb-6">Office Hours</h2>
-                <p className="text-white/80">
-                  Monday - Friday: 9:00 AM - 6:00 PM
-                  <br />
-                  Saturday: 10:00 AM - 2:00 PM
-                  <br />
-                  Sunday: Closed
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-              >
-                <h2 className="text-2xl font-bold text-white mb-6">Send Us a Message</h2>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div>
-                    <Label htmlFor="name" className="text-white">
-                      Name
-                    </Label>
-                    <Input id="name" name="name" required className="mt-1 bg-gray-800 text-white border-gray-700" />
-                  </div>
-                  <div>
-                    <Label htmlFor="email" className="text-white">
-                      Email
-                    </Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      required
-                      className="mt-1 bg-gray-800 text-white border-gray-700"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="message" className="text-white">
-                      Message
-                    </Label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      required
-                      className="mt-1 bg-gray-800 text-white border-gray-700"
-                      rows={5}
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    className="w-full bg-pink-600 hover:bg-pink-700 text-white"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? "Sending..." : "Send Message"}
-                  </Button>
-                </form>
-              </motion.div>
+                <div className={theme.contactField}>
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" name="email" type="email" required autoComplete="email" className={["mt-2", theme.field].join(" ")} />
+                </div>
+                <div className={theme.contactField}>
+                  <Label htmlFor="message">Message</Label>
+                  <Textarea id="message" name="message" required rows={5} className={["mt-2", theme.field].join(" ")} />
+                </div>
+                <SiteButton type="submit" disabled={!ready || status === "sending"} className="w-full min-h-11">
+                  {status === "sending" ? "Sending..." : "Send Message"}
+                </SiteButton>
+                {status === "complete" && (
+                  <p role="status" className="text-sm text-sky-200">
+                    Preview submission complete. To reach Axilogy, email info@axilogy.io.
+                  </p>
+                )}
+              </form>
             </div>
           </div>
-        </div>
-
-        <div ref={(el) => (sectionsRef.current[2] = el)} className="relative z-10">
-          <Footer />
-        </div>
-      </div>
-    </main>
+        </section>
+      </main>
+      <Footer continuousBackground />
+    </div>
   )
 }
-

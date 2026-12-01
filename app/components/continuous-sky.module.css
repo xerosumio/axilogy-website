@@ -1,0 +1,93 @@
+.opening {
+  position: relative;
+  background: #070b17;
+}
+
+.layer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 69% 44%, #101f38, transparent 62%),
+    radial-gradient(ellipse at 92% 79%, #16122b, transparent 63%),
+    #070b17;
+}
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: #070b17;
+  pointer-events: none;
+}
+
+.loader[data-state="playing"],
+.loader[data-state="leaving"] {
+  display: grid;
+}
+
+.loader[data-state="leaving"] {
+  animation: opening-exit 230ms ease-out both;
+}
+
+.lockup {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+}
+
+.mark {
+  display: block;
+  aspect-ratio: 96 / 85;
+  width: min(22vw, 6.75rem);
+  -webkit-mask: url("/axilogy-opening-logo.png") 2.87% 42.86% / 390.625% 149.412% no-repeat;
+  mask: url("/axilogy-opening-logo.png") 2.87% 42.86% / 390.625% 149.412% no-repeat;
+  background: linear-gradient(115deg, #5b779b 21%, #c8e7ff 47%, #fff 53%, #6684a8 76%);
+  background-size: 230% 100%;
+  animation: opening-light 680ms ease-out both;
+}
+
+.wordmark {
+  color: #e9e9f6;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+@keyframes opening-light {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes opening-exit {
+  from { visibility: visible; opacity: 1; }
+  to { visibility: hidden; opacity: 0; }
+}
+
+@media (max-width: 767px) {
+  .viewport {
+    background: radial-gradient(ellipse at 65% 47%, #111932, transparent 62%), #070b17;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader[data-state] { display: none; }
+}
